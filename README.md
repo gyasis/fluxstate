@@ -145,8 +145,11 @@ store.capture(df, key_column="id", ignore_columns=["loaded_at"])            # no
 
 - Composite keys are null-safe and collision-free (NULL differs from `""`; a `|` inside a value is safe).
 - `duplicates="reject"` is the default. `"occurrence"` identifies the rows of a repeated key by key, content hash and a count of identical rows, independent of row order. It is multiset-correct, not row-lineage-correct: changing one of several duplicates records a delete plus an insert, not an update.
-- `ignore_columns` are a declared exception to the faithful-recorder rule: they are not compared, and are written on insert only. They are listed in the manifest.
+- `ignore_columns` are a declared exception to the faithful-recorder rule: a change to them alone is not recorded. Their values date from the row's insert or its last tracked change. They are listed in the manifest (`store.ignored_columns()`).
+- Occurrence mode freezes the hashed column list (`hash_columns`) in the manifest, so adding a column later does not re-key repeated rows. Numeric key parts are canonical (`1` equals `1.0`).
 - The recipe is stored in the manifest. A capture with a different recipe is refused unless `recipe_change=True`.
+
+Behaviour changes in this release: re-inserting a deleted row now writes explicit NULL events, so old values no longer show through; a store written by the older CLI with `a|b` composite keys is refused by the new composition unless `--legacy-key-format` (or `legacy_key_format=True`) is passed; a different key column on an existing store is refused unless `recipe_change=True`.
 
 Details: [`docs/API.md`](docs/API.md) (`capture`).
 

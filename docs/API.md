@@ -593,6 +593,8 @@ store.capture(
     ignore_columns: list[str] | None = None,
     recipe_change: bool = False,
     key_name: str = "row_key",
+    hash_columns: list[str] | None = None,
+    legacy_key_format: bool = False,
 ) -> dict
 ```
 
@@ -607,9 +609,11 @@ Diff `df` against current state and append one immutable events file (T015).
 | `captured_at` | `datetime \| None` | Stamp the capture time; defaults to now (UTC). |
 | `key_columns` | `list[str] \| None` | Composite key. More than one column composes a Utf8 key stored under `key_name`; the source columns remain ordinary tracked columns. One of `key_column` / `key_columns` is required. |
 | `duplicates` | `str` | `"reject"` (default): a repeated key raises `ValueError`. `"occurrence"`: see below. |
-| `ignore_columns` | `list[str] \| None` | Columns left out of change detection. Written when a row is inserted, never updated afterwards. |
+| `ignore_columns` | `list[str] \| None` | Columns left out of change detection. Their values are written at insert and again whenever the row changes in a tracked column. A change to an ignored column alone is never recorded. `store.ignored_columns()` lists them. |
 | `recipe_change` | `bool` | Allow a capture whose identity recipe differs from the store's, and record the change. |
 | `key_name` | `str` | Name of the composed key column (default `row_key`). Must not collide with a frame column. |
+| `hash_columns` | `list[str] \| None` | Occurrence mode only: the columns the content hash covers. Default: every column except `ignore_columns`, frozen in the manifest at the first occurrence capture. Changing it needs `recipe_change=True`. |
+| `legacy_key_format` | `bool` | Compose multi-column keys in the pre-004 `a\|b` form, to keep appending to a store an older CLI wrote. |
 
 **Returns** `dict`:
 
@@ -624,13 +628,19 @@ Diff `df` against current state and append one immutable events file (T015).
 
 **Composite keys.** Each part is encoded as `~` for NULL or `<length>:<text>` otherwise, joined by `|`. NULL differs from the empty string, and a `|` inside a value cannot make two keys equal. The CLI (`flux compare --key a b`) uses the same function (`changelog.compose_key`).
 
+**Canonical text of a key part or hashed value.** A float that is a whole number below 9e15 in magnitude is written as its integer, so `1`, `1.0` and `-0.0`/`0` agree. Any other float uses Polars' shortest round-trip text (`NaN`, `inf` as such). Other dtypes use their string cast, so Int32 and Int64 agree. A string `"1"` also equals the integer `1`. Float32 is not widened: `0.1` as Float32 and as Float64 differ.
+
+**Older composite stores.** The CLI used to compose `a|b` with NULL as empty text. A store written that way has no `identity` in its manifest. Capturing it with the current composition would re-key every entity, so it is refused with a message. Pass `legacy_key_format=True` (CLI: `--legacy-key-format`) to keep the old form, or `recipe_change=True` to re-key on purpose.
+
 **Occurrence identity.** With `duplicates="occurrence"` a unique key becomes `<key>|#0`. Rows that share a key become `<key>|h<content-hash>|#<n>`: the hash covers the tracked columns (sha256 over a canonical text form, columns sorted by name), and `n` counts rows with the same key and hash. Nothing depends on source row order, so the same multiset of rows in any order is a no-op. Trade-offs:
 
 - Identity is multiset-correct, not row-lineage-correct. For a repeated key, a change to a tracked column is recorded as a delete of the old identity and an insert of the new one, not an update. A key that gains or loses its first duplicate also changes identity (`#0` to hashed form).
 - Identical duplicates are interchangeable. A change in their count is an insert or a delete of the highest `n`.
-- `ignore_columns` are excluded from the hash. Changing the tracked column set, the hash function or the text form changes every hashed identity; `hash_version` in the manifest records which.
+- `ignore_columns` are excluded from the hash. The hashed column list is frozen in the manifest (`hash_columns`), so a column added later is tracked as normal cells but does not re-key anything. Dropping a hashed column, or changing the list, the hash function or the text form, changes every hashed identity; it is refused unless `recipe_change=True`. `hash_version` and `key_format_version` record the function and the key form.
 
-**Manifest.** Any non-default recipe is written to `manifest["identity"]`: `key_columns`, `key_column` (the stored key), `duplicates`, `ignore_columns`, `hash_version`, and `changes` (a list of `{at, from, to}` recipe-change events). Stores written before this feature, and calls with a single key, `reject` and no ignored columns, add nothing to the manifest and read as that default recipe.
+**Resurrection.** A row re-inserted after a delete gets an event for every cell, NULL included, so values from before the delete cannot show through and an all-NULL row reconstructs as present. (This also applies to plain single-key stores.) A table with only a key column has no cell to carry a resurrection.
+
+**Manifest.** Any non-default recipe is written to `manifest["identity"]`: `key_columns`, `key_column` (the stored key), `duplicates`, `ignore_columns`, `hash_version`, and `changes` (a list of `{at, from, to}` recipe-change events). Reading a view as of a time before a `recipe_change` whose old key was one column fills that column from the old entity id (it was never stored as a cell). Stores written before this feature, and calls with a single key, `reject` and no ignored columns, add nothing to the manifest and read as that default recipe.
 
 ---
 

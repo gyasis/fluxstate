@@ -191,15 +191,15 @@ def test_ignored_only_change_is_noop(tmp_path):
     assert r["noop"]
 
 
-def test_ignored_and_tracked_change_emits_tracked_only(tmp_path):
+def test_ignored_and_tracked_change_emits_tracked_and_current_ignored(tmp_path):
     s = _store(tmp_path)
     d1 = pl.DataFrame({"id": [1, 2], "v": [1, 2], "loaded": ["t1", "t1"]})
     s.capture(d1, key_column="id", ignore_columns=["loaded"], captured_at=_t(0))
     d2 = pl.DataFrame({"id": [1, 2], "v": [1, 20], "loaded": ["t2", "t2"]})
     r = s.capture(d2, key_column="id", ignore_columns=["loaded"], captured_at=_t(1))
-    assert r["events_added"] == 1
-    v = _view(s, 0)
-    assert v.sort("id")["loaded"].to_list() == ["t1", "t1"]
+    assert r["events_added"] == 2
+    v = _view(s, 1).sort("id")
+    assert v["loaded"].to_list() == ["t1", "t2"]
 
 
 def test_ignored_columns_stored_on_insert_and_listed_in_manifest(tmp_path):
@@ -269,3 +269,136 @@ def test_scale_1m_rows_1pct_duplicates(tmp_path):
     assert s.capture(base, captured_at=_t(0), **kw)["events_added"] > 0
     shuffled = base.sample(fraction=1.0, shuffle=True, seed=1)
     assert s.capture(shuffled, captured_at=_t(1), **kw)["noop"]
+
+
+# --- audit fixes ------------------------------------------------------------ #
+_OCC = dict(key_columns=["k"], duplicates="occurrence")
+
+
+def test_fa_added_column_does_not_rekey_repeated_rows(tmp_path):
+    s = _store(tmp_path)
+    d = pl.DataFrame({"k": [1, 1, 2], "a": ["x", "x", "y"]})
+    s.capture(d, captured_at=_t(0), **_OCC)
+    assert s.read_manifest()["identity"]["hash_columns"] == ["a", "k"]
+    r = s.capture(d.with_columns(pl.lit("n").alias("new")), captured_at=_t(1), **_OCC)
+    ev = pl.read_parquet(s.list_events()).filter(pl.col("timestamp") > _t(0))
+    assert set(ev["field"]) == {"new"} and r["events_added"] == 3
+    assert _view(s, 1).height == 3
+
+
+def test_fa_dropped_hashed_column_needs_recipe_change(tmp_path):
+    s = _store(tmp_path)
+    d = pl.DataFrame({"k": [1, 1], "a": ["x", "y"]})
+    s.capture(d, captured_at=_t(0), **_OCC)
+    with pytest.raises(ValueError, match="hashed column"):
+        s.capture(d.drop("a"), captured_at=_t(1), **_OCC)
+
+
+def test_fa_int_float_drift_does_not_rekey(tmp_path):
+    s = _store(tmp_path)
+    s.capture(pl.DataFrame({"k": [1, 1], "n": [3, 3]}), captured_at=_t(0), **_OCC)
+    r = s.capture(pl.DataFrame({"k": [1.0, 1.0], "n": [3.0, 3.0]}), captured_at=_t(1), **_OCC)
+    ev = pl.read_parquet(s.list_events()).filter(pl.col("timestamp") > _t(0))
+    assert "__deleted__" not in set(ev["field"])
+    k1 = compose_key(pl.DataFrame({"a": [1]}), ["a"], "x")["x"][0]
+    k2 = compose_key(pl.DataFrame({"a": [1.0]}), ["a"], "x")["x"][0]
+    k3 = compose_key(pl.DataFrame({"a": [-0.0]}), ["a"], "x")["x"][0]
+    k4 = compose_key(pl.DataFrame({"a": [0]}), ["a"], "x")["x"][0]
+    assert k1 == k2 and k3 == k4
+    assert r is not None
+
+
+def test_fa_hash_columns_explicit_and_change_guarded(tmp_path):
+    s = _store(tmp_path)
+    d = pl.DataFrame({"k": [1, 1], "a": ["x", "y"], "b": [1, 1]})
+    s.capture(d, hash_columns=["a"], captured_at=_t(0), **_OCC)
+    assert s.read_manifest()["identity"]["hash_columns"] == ["a"]
+    assert s.capture(d.with_columns(pl.lit(9).alias("b")), captured_at=_t(1), **_OCC)["events_added"] == 2
+    with pytest.raises(ValueError, match="recipe"):
+        s.capture(d, hash_columns=["a", "b"], captured_at=_t(2), **_OCC)
+
+
+def test_fb_ignored_refreshed_on_tracked_update_only(tmp_path):
+    s = _store(tmp_path)
+    d1 = pl.DataFrame({"id": [1, 2], "v": [1, 2], "loaded": ["t1", "t1"]})
+    kw = dict(key_column="id", ignore_columns=["loaded"])
+    s.capture(d1, captured_at=_t(0), **kw)
+    d2 = pl.DataFrame({"id": [1, 2], "v": [1, 20], "loaded": ["t2", "t2"]})
+    r = s.capture(d2, captured_at=_t(1), **kw)
+    assert r["events_added"] == 2
+    assert _view(s, 1).sort("id")["loaded"].to_list() == ["t1", "t2"]
+    assert s.ignored_columns() == ["loaded"]
+
+
+def test_fc_legacy_composite_store_refused_then_kept(tmp_path):
+    s = _store(tmp_path)
+    d = pl.DataFrame({"a": ["x", "y"], "b": ["1", "2"], "v": [1, 2]})
+    legacy = compose_key(d, ["a", "b"], "row_key", legacy=True)
+    assert legacy["row_key"].to_list() == ["x|1", "y|2"]
+    s.capture(legacy, key_column="row_key", captured_at=_t(0))
+    with pytest.raises(ValueError, match="legacy composite key format"):
+        s.capture(d, key_columns=["a", "b"], captured_at=_t(1))
+    r = s.capture(d, key_columns=["a", "b"], legacy_key_format=True, captured_at=_t(2))
+    assert r["noop"]
+    assert s.read_manifest()["identity"]["key_format_version"] == 1
+
+
+def test_fc_cli_compare_on_legacy_store(tmp_path):
+    from flux_cli import main
+
+    d = pl.DataFrame({"a": ["x", "y"], "b": ["1", "2"], "v": [1, 2]})
+    s = _store(tmp_path)
+    s.capture(compose_key(d, ["a", "b"], "row_key", legacy=True), key_column="row_key")
+    d.write_parquet(tmp_path / "b.parquet")
+    d.write_parquet(tmp_path / "a.parquet")
+    args = ["compare", str(tmp_path / "s.flux"), str(tmp_path / "b.parquet"),
+            str(tmp_path / "a.parquet"), "--key", "a", "b"]
+    assert main(args) == 2
+    assert main(args + ["--legacy-key-format"]) == 0
+
+
+def test_fe_view_before_recipe_change_backfills_old_key(tmp_path):
+    s = _store(tmp_path)
+    d = pl.DataFrame({"id": [1, 2], "a": ["x", "y"]})
+    s.capture(d, key_column="id", captured_at=_t(0))
+    s.capture(d, key_columns=["id"], duplicates="occurrence", recipe_change=True, captured_at=_t(2))
+    old = _view(s, 0).sort("a")
+    assert old["id"].to_list() == [1, 2]
+    assert _view(s, 2).sort("a")["id"].to_list() == [1, 2]
+
+
+def test_ff_recipe_mismatch_reported_before_duplicates(tmp_path):
+    s = _store(tmp_path)
+    d = pl.DataFrame({"k": [1, 1], "v": [1, 2]})
+    s.capture(d, captured_at=_t(0), **_OCC)
+    with pytest.raises(ValueError, match="identity recipe differs"):
+        s.capture(d, key_column="k", captured_at=_t(1))
+
+
+def test_fg_resurrection_with_nulls_is_faithful(tmp_path):
+    s = _store(tmp_path)
+    sc = {"id": pl.Int64, "a": pl.Utf8, "b": pl.Utf8}
+    mk = lambda rows: pl.DataFrame(rows, schema=sc, orient="row")  # noqa: E731
+    s.capture(mk([(1, "x", "p"), (2, "y", "q")]), key_column="id", captured_at=_t(0))
+    s.capture(mk([(2, "y", "q")]), key_column="id", captured_at=_t(1))
+    s.capture(mk([(1, "x", None), (2, "y", "q")]), key_column="id", captured_at=_t(2))
+    v = _view(s, 2).sort("id")
+    assert v["b"].to_list() == [None, "q"]
+
+
+def test_fg_all_null_resurrection_is_present(tmp_path):
+    s = _store(tmp_path)
+    sc = {"id": pl.Int64, "a": pl.Utf8}
+    mk = lambda rows: pl.DataFrame(rows, schema=sc, orient="row")  # noqa: E731
+    s.capture(mk([(1, "x"), (2, "y")]), key_column="id", captured_at=_t(0))
+    s.capture(mk([(2, "y")]), key_column="id", captured_at=_t(1))
+    s.capture(mk([(1, None), (2, "y")]), key_column="id", captured_at=_t(2))
+    v = _view(s, 2).sort("id")
+    assert v["id"].to_list() == [1, 2] and v["a"].to_list() == [None, "y"]
+
+
+def test_fa_nan_and_inf_in_hashed_columns(tmp_path):
+    s = _store(tmp_path)
+    d = pl.DataFrame({"k": [1, 1, 1], "f": [float("nan"), float("inf"), -0.0]})
+    s.capture(d, captured_at=_t(0), **_OCC)
+    assert s.capture(d.reverse(), captured_at=_t(1), **_OCC)["noop"]
