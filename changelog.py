@@ -187,7 +187,7 @@ def _non_key_columns(df: pl.DataFrame, key_column: str) -> list[str]:
     return sorted(c for c in df.columns if c != key_column)
 
 
-def hash_rows(df: pl.DataFrame, key_column: str) -> pl.Series:
+def hash_rows(df: pl.DataFrame, key_column: str, exclude: tuple[str, ...] = ()) -> pl.Series:
     """Per-row content hash over the canonicalized non-key columns (T012 / R1, R2).
 
     Used as a cheap prefilter: a row whose non-key hash is unchanged between the
@@ -195,7 +195,7 @@ def hash_rows(df: pl.DataFrame, key_column: str) -> pl.Series:
     (expensive) melt+compare. Column order is stabilized (sorted) so the hash is
     canonical regardless of input column order.
     """
-    non_key = _non_key_columns(df, key_column)
+    non_key = [c for c in _non_key_columns(df, key_column) if c not in exclude]
     if not non_key:
         # Key-only table: no content to hash; all rows hash identically.
         return pl.Series("row_hash", [0] * df.height, dtype=pl.UInt64)
@@ -216,6 +216,120 @@ def snapshot_id(df: pl.DataFrame, key_column: str) -> str:
     for v in canon.hash_rows().to_list():
         h.update(int(v).to_bytes(8, "little", signed=False))
     return h.hexdigest()[:16]
+
+
+# --------------------------------------------------------------------------- #
+# Composite keys and occurrence identity (feature 004)                        #
+# --------------------------------------------------------------------------- #
+# Written to the manifest with an occurrence recipe. Bump when the canonical text
+# form or the hash function changes: ranks computed under another version are not
+# comparable.
+HASH_VERSION = "sha256-lenprefix-v1"
+DUPLICATES_MODES = ("reject", "occurrence")
+DEFAULT_KEY_NAME = "row_key"
+
+
+def _part_expr(col: str) -> pl.Expr:
+    """One key part: ``~`` for NULL, else ``<chars>:<text>``.
+
+    Length-prefixing makes the composition collision-free whatever the values
+    contain, and ``~`` cannot start a length-prefixed part, so NULL differs from
+    the empty string (``0:``).
+    """
+    text = pl.col(col).cast(pl.Utf8)
+    return (
+        pl.when(text.is_null())
+        .then(pl.lit("~"))
+        .otherwise(pl.concat_str([text.str.len_chars().cast(pl.Utf8), pl.lit(":"), text]))
+    )
+
+
+def compose_key(df: pl.DataFrame, keys: list[str] | tuple[str, ...], dest: str) -> pl.DataFrame:
+    """Add ``dest``: one null-safe, collision-free Utf8 key built from ``keys``."""
+    return df.with_columns(
+        pl.concat_str([_part_expr(k) for k in keys], separator="|").alias(dest)
+    )
+
+
+def _content_hashes(df: pl.DataFrame, columns: list[str]) -> list[str]:
+    """Stable sha256 of each row over ``columns`` (sorted by name), canonical text form."""
+    cols = sorted(columns)
+    if not cols or df.is_empty():
+        return ["" for _ in range(df.height)]
+    text = df.select(pl.concat_str([_part_expr(c) for c in cols], separator="|").alias("t"))["t"]
+    return [hashlib.sha256(t.encode("utf-8")).hexdigest() for t in text.to_list()]
+
+
+def occurrence_key(
+    df: pl.DataFrame,
+    keys: list[str],
+    dest: str,
+    ignore: tuple[str, ...] = (),
+) -> pl.DataFrame:
+    """Add ``dest`` = composed key + ``|#<rank>``.
+
+    The rank orders the rows of one key by a content hash of the tracked columns,
+    so it does not depend on source row order. Rows with a unique key get rank 0.
+    The hash is computed only for rows whose key repeats.
+    """
+    tracked = [c for c in df.columns if c not in set(ignore)]
+    d = compose_key(df.with_row_index("__row"), keys, "__k")
+    dup = d.filter(d["__k"].is_duplicated())
+    if dup.is_empty():
+        ranked = d.with_columns(pl.lit(0, dtype=pl.UInt32).alias("__r"))
+    else:
+        hashes = _content_hashes(dup.select(tracked), tracked)
+        dup = (
+            dup.select("__row", "__k")
+            .with_columns(pl.Series("__h", hashes))
+            .sort(["__k", "__h"])
+            .with_columns(pl.int_range(pl.len(), dtype=pl.UInt32).over("__k").alias("__r"))
+            .select("__row", "__r")
+        )
+        ranked = d.join(dup, on="__row", how="left").with_columns(pl.col("__r").fill_null(0))
+    return (
+        ranked.sort("__row")
+        .with_columns(
+            pl.concat_str([pl.col("__k"), pl.lit("|#"), pl.col("__r").cast(pl.Utf8)]).alias(dest)
+        )
+        .drop("__row", "__k", "__r")
+    )
+
+
+def identity_recipe(
+    keys: list[str], effective_key: str, duplicates: str, ignore: tuple[str, ...]
+) -> dict:
+    """The row-identity recipe recorded in the manifest."""
+    return {
+        "key_columns": list(keys),
+        "key_column": effective_key,
+        "duplicates": duplicates,
+        "ignore_columns": sorted(ignore),
+        "hash_version": HASH_VERSION if duplicates == "occurrence" else None,
+    }
+
+
+def _is_default_recipe(r: dict) -> bool:
+    return (
+        len(r["key_columns"]) == 1
+        and r["key_columns"][0] == r["key_column"]
+        and r["duplicates"] == "reject"
+        and not r["ignore_columns"]
+    )
+
+
+def _stored_recipe(manifest: dict) -> Optional[dict]:
+    """The recipe a store was written under; legacy stores read as the default recipe."""
+    ident = manifest.get("identity")
+    if ident:
+        return {k: ident.get(k) for k in _RECIPE_KEYS}
+    if manifest.get("events") and manifest.get("key_column"):
+        k = manifest["key_column"]
+        return identity_recipe([k], k, "reject", ())
+    return None
+
+
+_RECIPE_KEYS = ("key_columns", "key_column", "duplicates", "ignore_columns", "hash_version")
 
 
 class ChangeLogStore:
@@ -266,6 +380,7 @@ class ChangeLogStore:
         key_column: str,
         schema: dict,
         stamp: Optional[datetime] = None,
+        identity: Optional[dict] = None,
     ) -> dict:
         """Atomically append one immutable events file and commit the manifest (FR-013).
 
@@ -275,7 +390,13 @@ class ChangeLogStore:
         ``events/<ts>.parquet`` → recompute manifest in memory → atomic
         manifest rewrite (STORE-4/STORE-5, R5 file-skip).
         """
-        return self.backend._append_events(events, snapshot_id, key_column, schema, stamp=stamp)
+        if identity is None:
+            return self.backend._append_events(
+                events, snapshot_id, key_column, schema, stamp=stamp
+            )
+        return self.backend._append_events(
+            events, snapshot_id, key_column, schema, stamp=stamp, identity=identity
+        )
 
     # --- file listing / pruning (T009) — delegates to the storage backend -- #
     def list_events(self, as_of: Optional[datetime] = None, window=None) -> list[Path]:
@@ -394,6 +515,7 @@ class ChangeLogStore:
         *,
         timestamp: datetime,
         snap_id: str,
+        ignore: tuple[str, ...] = (),
     ) -> pl.DataFrame:
         """Keyed full-outer diff → INSERT/UPDATE Change Events (T014 / R1).
 
@@ -405,6 +527,9 @@ class ChangeLogStore:
 
         Emits INSERT (new key, incl. resurrection), UPDATE (changed cell), and
         DELETE (one ``__deleted__`` marker per vanished entity) events (T014 + T023).
+
+        ``ignore`` columns are written on INSERT only; they take no part in change
+        detection, so a row whose only difference is an ignored column is unchanged.
         """
         timestamp = to_utc(timestamp)
         fields = _non_key_columns(new, key_column)
@@ -447,12 +572,13 @@ class ChangeLogStore:
             common = sorted(common_keys)
             ph = prev.filter(pl.col(key_column).is_in(common)).sort(key_column)
             nh = new.filter(pl.col(key_column).is_in(common)).sort(key_column)
-            changed_mask = hash_rows(ph, key_column) != hash_rows(nh, key_column)
+            changed_mask = hash_rows(ph, key_column, ignore) != hash_rows(nh, key_column, ignore)
             if changed_mask.any():
                 new_changed = nh.filter(changed_mask)
                 prev_changed = ph.filter(changed_mask)
-                new_long = self._encode_long(new_changed, key_column, dtypes)
-                prev_long = self._encode_long(prev_changed, key_column, dtypes)
+                upd_dtypes = {c: t for c, t in dtypes.items() if c not in ignore}
+                new_long = self._encode_long(new_changed, key_column, upd_dtypes)
+                prev_long = self._encode_long(prev_changed, key_column, upd_dtypes)
                 merged = new_long.join(
                     prev_long, on=["entity_id", "field"], how="left", suffix="_old"
                 )
@@ -553,7 +679,16 @@ class ChangeLogStore:
 
     # --- capture (T015) ----------------------------------------------------- #
     def capture(
-        self, df: pl.DataFrame, key_column: str, captured_at: Optional[datetime] = None
+        self,
+        df: pl.DataFrame,
+        key_column: Optional[str] = None,
+        captured_at: Optional[datetime] = None,
+        *,
+        key_columns: Optional[list[str]] = None,
+        duplicates: str = "reject",
+        ignore_columns: Optional[list[str]] = None,
+        recipe_change: bool = False,
+        key_name: str = DEFAULT_KEY_NAME,
     ) -> dict:
         """Diff ``df`` against current state and append one immutable events file (T015).
 
@@ -561,27 +696,68 @@ class ChangeLogStore:
         ``snapshot_id``) is a no-op, as is a capture with no detected changes. On a
         real change, exactly one new ``events/*.parquet`` is appended and the
         manifest committed atomically (FR-002, FR-004).
-        """
-        if key_column not in df.columns:
-            raise ValueError(f"key_column {key_column!r} not in frame columns {df.columns}")
 
-        # A null key value is committed to parquet but is never reconstructable:
-        # entity_id is cast to "null" on write and the reader filters by the string
-        # key, so the row is silently lost. Reject it up front (each entity needs a
-        # non-null key).
-        if df.height and df[key_column].null_count() > 0:
-            raise ValueError(
-                f"key_column {key_column!r} has null value(s) — a null key cannot be "
-                f"reconstructed; every entity must have a non-null key"
-            )
+        Row identity (feature 004). ``key_column`` is one key column; ``key_columns``
+        is a list. More than one column composes a null-safe, collision-free Utf8
+        key stored as ``key_name``; the source columns stay as tracked columns.
+        ``duplicates="reject"`` (default) refuses a repeated key.
+        ``duplicates="occurrence"`` identifies a repeated key's rows by key plus
+        rank over a content hash of the tracked columns, independent of row order.
+        ``ignore_columns`` are left out of change detection and written on insert
+        only. The recipe is recorded in the manifest; a later capture with another
+        recipe is refused unless ``recipe_change=True``.
+        """
+        if key_columns is not None and key_column is not None and list(key_columns) != [key_column]:
+            raise ValueError("pass key_column or key_columns, not both with different values")
+        keys = list(key_columns) if key_columns is not None else (
+            [key_column] if key_column is not None else []
+        )
+        if not keys:
+            raise ValueError("key_column or key_columns is required")
+        if duplicates not in DUPLICATES_MODES:
+            raise ValueError(f"duplicates must be one of {DUPLICATES_MODES}, got {duplicates!r}")
+        ignore = tuple(ignore_columns or ())
+        for c in keys:
+            if c not in df.columns:
+                raise ValueError(f"key column {c!r} not in frame columns {df.columns}")
+        for c in ignore:
+            if c not in df.columns:
+                raise ValueError(f"ignore column {c!r} not in frame columns {df.columns}")
+            if c in keys:
+                raise ValueError(f"ignore column {c!r} is also a key column")
+
+        composed = len(keys) > 1 or duplicates == "occurrence"
+        if composed:
+            if key_name in df.columns:
+                raise ValueError(f"key_name {key_name!r} collides with a frame column")
+            key_column = key_name
+        else:
+            key_column = keys[0]
+            # A null key value is committed to parquet but is never reconstructable:
+            # entity_id is cast to "null" on write and the reader filters by the string
+            # key, so the row is silently lost. Reject it up front (each entity needs a
+            # non-null key). A composed key is never null: NULL parts encode as "~".
+            if df.height and df[key_column].null_count() > 0:
+                raise ValueError(
+                    f"key_column {key_column!r} has null value(s) — a null key cannot be "
+                    f"reconstructed; every entity must have a non-null key"
+                )
+
+        if composed:
+            if duplicates == "occurrence":
+                df = occurrence_key(df, keys, key_column, ignore)
+            else:
+                df = compose_key(df, keys, key_column)
+            df = df.select([key_column, *[c for c in df.columns if c != key_column]])
 
         # A snapshot is a keyed wide table: each entity must appear at most once.
         # Duplicate keys silently emit conflicting events for the same cell at the
         # same timestamp, and the reconstructed value would depend on row order.
         if df.height and df[key_column].is_duplicated().any():
             dupes = df[key_column].filter(df[key_column].is_duplicated()).unique().to_list()
+            label = keys[0] if len(keys) == 1 else keys
             raise ValueError(
-                f"key_column {key_column!r} has duplicate values {sorted(dupes)[:10]} "
+                f"key_column {label!r} has duplicate values {sorted(dupes)[:10]} "
                 f"({len(dupes)} distinct) — each entity must appear at most once per snapshot"
             )
 
@@ -589,6 +765,26 @@ class ChangeLogStore:
         snap = snapshot_id(df, key_column)
 
         manifest = self.read_manifest()
+        recipe = identity_recipe(keys, key_column, duplicates, ignore)
+        stored = _stored_recipe(manifest)
+        recipe_differs = stored is not None and stored != recipe
+        if recipe_differs and not recipe_change:
+            raise ValueError(
+                f"identity recipe differs from the store's: stored {stored}, got {recipe}. "
+                f"Pass recipe_change=True to record a recipe change."
+            )
+        prior_ident = manifest.get("identity") or {}
+        identity = None
+        if not _is_default_recipe(recipe) or prior_ident:
+            identity = dict(recipe)
+            changes = list(prior_ident.get("changes") or [])
+            if recipe_differs:
+                changes.append(
+                    {"at": captured_at.isoformat(), "from": stored, "to": recipe}
+                )
+            if changes:
+                identity["changes"] = changes
+
         # Detect a column-set change vs the store's known (union) schema. snapshot_id
         # hashes row VALUES only (column NAMES are excluded so a pure reorder stays
         # idempotent), which means a column RENAME with identical values produces the
@@ -607,7 +803,9 @@ class ChangeLogStore:
         # "delete everything" after an intervening insert must still emit deletes.
         # (Audit F2: the prior anti-join silently dropped the 2nd such capture.)
         prev = self._materialize_current(df.schema, key_column)
-        events = self._diff(prev, df, key_column, timestamp=captured_at, snap_id=snap)
+        events = self._diff(
+            prev, df, key_column, timestamp=captured_at, snap_id=snap, ignore=ignore
+        )
 
         # A column present in history (union schema) but absent from this snapshot is
         # being dropped. Without a field-level tombstone its last value would persist
@@ -625,10 +823,18 @@ class ChangeLogStore:
                 )
 
         if events.is_empty():
+            if recipe_differs:
+                manifest["identity"] = identity
+                self.write_manifest(manifest)
             return {"events_added": 0, "snapshot_id": snap, "noop": True}
 
         entry = self._append_events(
-            events, snap, key_column, self._schema_tags(df, key_column), stamp=captured_at
+            events,
+            snap,
+            key_column,
+            self._schema_tags(df, key_column),
+            stamp=captured_at,
+            identity=identity,
         )
         return {
             "events_added": events.height,

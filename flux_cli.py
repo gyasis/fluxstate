@@ -27,7 +27,7 @@ from typing import Any, Optional, Sequence
 
 import polars as pl
 
-from changelog import ChangeLogStore, to_utc
+from changelog import ChangeLogStore, compose_key, to_utc
 import reconstruct
 from fluxstate import FluxState
 
@@ -145,13 +145,12 @@ def cmd_capture(args: argparse.Namespace) -> int:
 
 
 def _compose_key(df: pl.DataFrame, keys: Sequence[str], dest: str) -> pl.DataFrame:
-    """One composite key column from one-or-more columns (null-safe ``a|b|c``). A single key that
-    already equals ``dest`` is left as-is; otherwise the synthesized column is added/overwritten."""
+    """One composite key column from one-or-more columns (null-safe, collision-free; shared
+    with the library via ``changelog.compose_key``). A single key that already equals ``dest``
+    is left as-is; otherwise the synthesized column is added/overwritten."""
     if len(keys) == 1 and keys[0] == dest:
         return df
-    return df.with_columns(
-        pl.concat_str([pl.col(k).cast(pl.Utf8).fill_null("") for k in keys], separator="|").alias(dest)
-    )
+    return compose_key(df, keys, dest)
 
 
 def _diff_counts(before: pl.DataFrame, after: pl.DataFrame, key: str) -> dict:
