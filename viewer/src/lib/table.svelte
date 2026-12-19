@@ -31,6 +31,7 @@
     immutableViolations,
     isViolatingAt,
     changeDirection,
+    type IdentityManifest,
     type MirrorView,
     type ReconIndex,
     type RawChangeEvent,
@@ -52,6 +53,8 @@
     schema: Record<string, string>;
     /** The key (entity-id) column name. */
     keyColumn: string;
+    /** Row-identity recipe from the manifest (feature 004), or null. */
+    identity?: IdentityManifest | null;
     /** Current as-of instant. */
     T: Date;
     /** Previous as-of instant (the step we came FROM) — drives the diff. */
@@ -82,6 +85,7 @@
     events,
     schema,
     keyColumn,
+    identity = null,
     T,
     prevT = null,
     diffOn = true,
@@ -635,7 +639,7 @@
   </div>
 </div>
 
-<Inspector {index} {schema} {T} {peek} bind:pinned />
+<Inspector {index} {schema} {identity} {T} {peek} bind:pinned />
 
 <style>
   .tablewrap {

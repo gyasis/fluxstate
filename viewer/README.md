@@ -45,3 +45,15 @@ If you have state that's important to retain within a component, consider creati
 import { writable } from 'svelte/store'
 export default writable(0)
 ```
+
+## Canonical reconstruct and the SQL as-of path (feature 005)
+
+- `src/lib/reconstruct.ts` is the single source for reconstruction. `src/lib/reconstruct.sha256` records its hash.
+  A consumer that keeps a copy proves it is identical with `scripts/check_reconstruct_hash.sh <copy>`.
+  After editing the canonical file run `scripts/check_reconstruct_hash.sh --write`.
+- `src/lib/as-of-sql.ts` builds one SQL query per as-of instant for the DuckDB-WASM tier (`asOfSql`) and counts
+  added, changed and dropped rows between two instants (`compareSql`). `tests/as-of-sql.test.ts` checks it against
+  `buildMirrorView` row for row on every parity fixture.
+- The parity fixture holds the base store plus four feature-004 stores (composite key, occurrence ids with an
+  ignored column, a recipe change, resurrection with NULL cells). Regenerate it with
+  `uv run pytest -q TESTS/test_parity_export.py`.

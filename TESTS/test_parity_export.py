@@ -27,7 +27,7 @@ import glob
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import polars as pl
@@ -271,11 +271,125 @@ def _build_ground_truth(store: ChangeLogStore) -> dict:
         "store": store.path.name,
         "key_column": key_column,
         "schema": schema_tags,
+        "identity": store.read_manifest().get("identity"),
         "snap_points": _snap_points(store),
         "probes": probes,
         "must_include_cases": must_include,
         "events": _raw_events(store),
+        "extra_stores": _extra_stores(store.path.parent),
     }
+
+
+# --------------------------------------------------------------------------- #
+# Feature-004 stores (stable row identity) for the viewer parity gate (005).   #
+# --------------------------------------------------------------------------- #
+def _generic_probes(store: ChangeLogStore) -> list[dict]:
+    """A grid of probes for any store: every primitive at, between and around captures."""
+    ev = pl.concat([pl.read_parquet(str(p)) for p in store.list_events()], how="vertical")
+    snaps = sorted({reconstruct.to_utc(t) for t in ev["timestamp"].to_list()})
+    ids = sorted(set(ev["entity_id"].to_list()))
+    fields = sorted(set(ev["field"].to_list()) - {"__deleted__"})
+    grid = [snaps[0] - timedelta(days=1)]
+    for a, b in zip(snaps, snaps[1:]):
+        grid += [a, a + (b - a) / 2]
+    grid += [snaps[-1], None]
+
+    probes: list[dict] = []
+
+    def add(kind, expected, entity_id=None, field=None, T=None, timed=False):
+        p = {"kind": kind, "expected": _jsonify(expected)}
+        if entity_id is not None:
+            p["entity_id"] = str(entity_id)
+        if field is not None:
+            p["field"] = field
+        if timed:
+            p["T"] = T.isoformat() if isinstance(T, datetime) else None
+        probes.append(p)
+
+    for T in grid:
+        Tq = "now" if T is None else T
+        add("build_mirror_view", _mirror_to_obj(reconstruct.build_mirror_view(store, Tq)), T=T, timed=True)
+        for eid in ids:
+            add("row_state", reconstruct.row_state(store, eid, Tq), entity_id=eid, T=T, timed=True)
+    for eid in ids:
+        add("change_count", reconstruct.change_count(store, eid), entity_id=eid)
+        add("timeline", reconstruct.get_timeline(store, eid, None), entity_id=eid, field=None)
+        for f in fields:
+            add("timeline", reconstruct.get_timeline(store, eid, f), entity_id=eid, field=f)
+            for T in (grid[len(grid) // 2], None):
+                add("as_of", reconstruct.as_of(store, eid, f, T if T else _utc(2100, 1, 1)),
+                    entity_id=eid, field=f, T=T, timed=True)
+    return probes
+
+
+def _store_export(store: ChangeLogStore, label: str) -> dict:
+    key_column, _ = reconstruct._typed_schema(store)
+    manifest = store.read_manifest()
+    return {
+        "store": label,
+        "key_column": key_column,
+        "schema": manifest["schema"],
+        "identity": manifest.get("identity"),
+        "ignored_columns": store.ignored_columns(),
+        "snap_points": _snap_points(store),
+        "probes": _generic_probes(store),
+        "events": _raw_events(store),
+    }
+
+
+def _extra_stores(base: Path) -> list[dict]:
+    out = []
+    sc = lambda **k: k  # noqa: E731
+
+    # composite key: NULL vs empty string, a separator inside a value, an update, a delete.
+    s = ChangeLogStore(base / "composite.flux")
+    schema = {"region": pl.Utf8, "code": pl.Utf8, "qty": pl.Int64}
+    mk = lambda rows: pl.DataFrame(rows, schema=schema, orient="row")  # noqa: E731
+    s.capture(mk([(None, "", 1), ("", "", 2), ("a|b", "c", 3), ("a", "b|c", 4)]),
+              key_columns=["region", "code"], captured_at=_utc(2026, 2, 1))
+    s.capture(mk([(None, "", 5), ("", "", 2), ("a|b", "c", 3), ("a", "b|c", 4)]),
+              key_columns=["region", "code"], captured_at=_utc(2026, 2, 2))
+    s.capture(mk([(None, "", 5), ("a|b", "c", 3), ("a", "b|c", 4)]),
+              key_columns=["region", "code"], captured_at=_utc(2026, 2, 3))
+    out.append(_store_export(s, "composite"))
+
+    # occurrence ids + an ignored column: a repeated key, a duplicate added, one removed,
+    # an ignored-only change (no events), a tracked change on a repeated key.
+    s = ChangeLogStore(base / "occurrence.flux")
+    schema = {"order_no": pl.Int64, "sku": pl.Utf8, "qty": pl.Int64, "loaded": pl.Utf8}
+    mk = lambda rows: pl.DataFrame(rows, schema=schema, orient="row")  # noqa: E731
+    kw = dict(key_columns=["order_no"], duplicates="occurrence", ignore_columns=["loaded"])
+    s.capture(mk([(1, "pen", 1, "w1"), (1, "pen", 1, "w1"), (1, "cap", 2, "w1"), (2, "ink", 5, "w1")]),
+              captured_at=_utc(2026, 3, 1), **kw)
+    s.capture(mk([(1, "pen", 1, "w2"), (1, "pen", 1, "w2"), (1, "cap", 2, "w2"), (2, "ink", 5, "w2")]),
+              captured_at=_utc(2026, 3, 2), **kw)  # ignored column only: no events
+    s.capture(mk([(1, "pen", 1, "w3"), (1, "pen", 1, "w3"), (1, "pen", 1, "w3"), (1, "cap", 2, "w3"), (2, "ink", 6, "w3")]),
+              captured_at=_utc(2026, 3, 3), **kw)  # third duplicate + tracked change on key 2
+    s.capture(mk([(1, "pen", 1, "w4"), (1, "cap", 3, "w4"), (2, "ink", 6, "w4")]),
+              captured_at=_utc(2026, 3, 4), **kw)  # duplicate removed, repeated-key value changed
+    out.append(_store_export(s, "occurrence"))
+
+    # F-E: a recipe change; views before it back-fill the old key column.
+    s = ChangeLogStore(base / "recipe.flux")
+    schema = {"customer_id": pl.Int64, "name": pl.Utf8}
+    mk = lambda rows: pl.DataFrame(rows, schema=schema, orient="row")  # noqa: E731
+    s.capture(mk([(1, "ann"), (2, "ben")]), key_column="customer_id", captured_at=_utc(2026, 4, 1))
+    s.capture(mk([(1, "ann"), (2, "bea"), (3, "cy")]), key_column="customer_id", captured_at=_utc(2026, 4, 2))
+    s.capture(mk([(1, "ann"), (2, "bea"), (3, "cy")]), key_columns=["customer_id"],
+              duplicates="occurrence", recipe_change=True, captured_at=_utc(2026, 4, 3))
+    s.capture(mk([(1, "ann"), (2, "bea"), (3, "cy"), (3, "cy")]), key_columns=["customer_id"],
+              duplicates="occurrence", captured_at=_utc(2026, 4, 4))
+    out.append(_store_export(s, "recipe_change"))
+
+    # F-G: resurrection with NULL cells, including an all-NULL resurrected row.
+    s = ChangeLogStore(base / "resurrect.flux")
+    schema = {"id": pl.Int64, "a": pl.Utf8, "b": pl.Utf8}
+    mk = lambda rows: pl.DataFrame(rows, schema=schema, orient="row")  # noqa: E731
+    s.capture(mk([(1, "x", "p"), (2, "y", "q"), (3, "z", "r")]), key_column="id", captured_at=_utc(2026, 5, 1))
+    s.capture(mk([(2, "y", "q")]), key_column="id", captured_at=_utc(2026, 5, 2))
+    s.capture(mk([(1, "x", None), (2, "y", "q"), (3, None, None)]), key_column="id", captured_at=_utc(2026, 5, 3))
+    out.append(_store_export(s, "resurrect_nulls"))
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -314,6 +428,15 @@ def test_parity_export_writes_ground_truth(tmp_path):
     assert len(on_disk["probes"]) >= 15
 
     # A deletion marker really exists in the raw events (dtype="null").
+    extra = {x["store"]: x for x in on_disk["extra_stores"]}
+    assert set(extra) == {"composite", "occurrence", "recipe_change", "resurrect_nulls"}
+    assert extra["occurrence"]["ignored_columns"] == ["loaded"]
+    assert extra["occurrence"]["identity"]["duplicates"] == "occurrence"
+    assert extra["recipe_change"]["identity"]["changes"], "no recipe-change event exported"
+    assert any(e["field"] == "__deleted__" for e in extra["composite"]["events"])
+    assert any(e["value"] is None and e["field"] != "__deleted__"
+               for e in extra["resurrect_nulls"]["events"]), "no explicit NULL cell on resurrection"
+
     assert any(
         e["field"] == "__deleted__" and e["dtype"] == "null" for e in on_disk["events"]
     ), "no __deleted__ marker in exported events"

@@ -37,6 +37,7 @@
   import Table from "./lib/table.svelte";
   import WindowedTable from "./lib/windowed-table.svelte";
   import StaticView from "./lib/static-view.svelte";
+  import type { IdentityManifest } from "./lib/reconstruct";
   import Filter, { type FilterPredicate, type FilterRow } from "./lib/filter.svelte";
 
   const DELETED_FIELD = "__deleted__";
@@ -70,6 +71,7 @@
   let storeName = $state<string>("");
   let keyColumn = $state<string>("");
   let schema = $state<Record<string, string>>({});
+  let identity = $state<IdentityManifest | null>(null);
   let events = $state<RawChangeEvent[]>([]);
   let totalEntities = $state<number>(0);
   let snaps = $state<Date[]>([]);
@@ -260,6 +262,7 @@
       storeName = store.manifest.store_name;
       keyColumn = store.manifest.key_column;
       schema = store.manifest.schema;
+      identity = store.manifest.identity ?? null;
       totalEventCount = totalEvents(store);
       isLarge = isLargeStore(store);
 
@@ -381,7 +384,7 @@
     </div>
   {:else if T && viewMode === "static" && !isLarge}
     <div class="body body--full fx-scroll">
-      <StaticView {events} {schema} {keyColumn} {storeName} T="now" />
+      <StaticView {events} {schema} {keyColumn} {storeName} {identity} T="now" />
     </div>
   {:else if T && isLarge}
     <!-- LARGE (windowed) path: scrubber + streamed table. Global filter/sort
@@ -541,6 +544,7 @@
         <Table
           {events}
           {schema}
+          {identity}
           {keyColumn}
           {T}
           {prevT}

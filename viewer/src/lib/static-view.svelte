@@ -34,6 +34,8 @@
     immutableViolations,
     getTimeline,
     changeDirection,
+    ignoredColumns,
+    type IdentityManifest,
     type RawChangeEvent,
     type ImmutableViolations,
     type Typed,
@@ -63,10 +65,13 @@
     schema: Record<string, string>;
     keyColumn: string;
     storeName?: string;
+    /** Row-identity recipe from the manifest (feature 004), or null. */
+    identity?: IdentityManifest | null;
     /** As-of instant; "now" (default) renders the current state. */
     T?: Date | "now";
   }
-  let { events, schema, keyColumn, storeName = "", T = "now" }: Props = $props();
+  let { events, schema, keyColumn, storeName = "", identity = null, T = "now" }: Props = $props();
+  const untracked = $derived(new Set(ignoredColumns(identity)));
 
   const index = $derived.by(() => buildIndex(events));
   const violations = $derived.by<ImmutableViolations>(() =>
@@ -331,7 +336,7 @@
           <div class="hcell lifecol">lifecycle</div>
           <div class="hcell gut">Δ</div>
           {#each plan.columns as c (c)}
-            <div class="hcell">{c}</div>
+            <div class="hcell" title={untracked.has(c) ? "Not tracked: a change to this column alone is not recorded" : undefined}>{c}{#if untracked.has(c)} <span class="untracked">not tracked</span>{/if}</div>
           {/each}
         </div>
       </div>
@@ -444,6 +449,16 @@
 {/if}
 
 <style>
+  .untracked {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.7;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    padding: 0 5px;
+    margin-left: 4px;
+  }
+
   .sheet {
     max-width: none;
     margin: 0;

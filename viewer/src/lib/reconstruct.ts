@@ -73,6 +73,42 @@ export interface MirrorView {
   rows: Record<string, Typed>[];
 }
 
+/**
+ * The `identity` block of a store manifest (feature 004), as the viewer reads it.
+ * Absent (`null`/`undefined`) means the default recipe: one key column, `reject`,
+ * nothing ignored. Mirrors `changelog.identity_recipe` plus `changes`.
+ */
+export interface IdentityRecipe {
+  key_columns?: string[] | null;
+  key_column?: string | null;
+  duplicates?: string | null;
+  ignore_columns?: string[] | null;
+  hash_columns?: string[] | null;
+  hash_version?: string | null;
+  key_format_version?: number | null;
+}
+
+export interface IdentityManifest extends IdentityRecipe {
+  /** Recipe-change events, oldest first: `{at, from, to}`. */
+  changes?: { at: string; from?: IdentityRecipe | null; to?: IdentityRecipe | null }[] | null;
+}
+
+/** Columns the store leaves out of change detection (Python `ignored_columns`). */
+export function ignoredColumns(identity?: IdentityManifest | null): string[] {
+  return [...(identity?.ignore_columns ?? [])];
+}
+
+/**
+ * Identity mode of one entity for display: `"#0"` for a key that is unique under
+ * `occurrence`, the hashed occurrence id (`h<hash>|#<n>`) for a repeated key, and
+ * `"key"` when the store does not use occurrence identity.
+ */
+export function identityMode(entityId: string, identity?: IdentityManifest | null): string {
+  if (identity?.duplicates !== "occurrence") return "key";
+  const m = /\|(h[0-9a-f]+\|#\d+|#\d+)$/.exec(entityId);
+  return m ? m[1] : "key";
+}
+
 /** A density-histogram bucket of change events. */
 export interface DensityBucket {
   bucketStart: Date;
@@ -314,11 +350,55 @@ function compareKeys(a: Typed, b: Typed): number {
   return sa < sb ? -1 : sa > sb ? 1 : 0;
 }
 
+/**
+ * Feature 004 F-E (port of Python `_backfill_prior_key`): a view taken before a
+ * `recipe_change` whose old key was ONE column rebuilds that column from the
+ * entity id (it was never stored as a cell). Mutates `rows` in place.
+ */
+function backfillPriorKey(
+  rows: Record<string, Typed>[],
+  ids: string[],
+  schema: Record<string, string>,
+  keyColumn: string,
+  tMs: number | null,
+  identity?: IdentityManifest | null,
+): void {
+  if (tMs === null) return;
+  const later = (identity?.changes ?? []).filter((c) => Date.parse(c.at) > tMs);
+  if (later.length === 0) return;
+  let first = later[0];
+  for (const c of later) if (Date.parse(c.at) < Date.parse(first.at)) first = c;
+  const old = first.from ?? {};
+  const cols = old.key_columns ?? [];
+  if (cols.length !== 1 || old.duplicates !== "reject") return;
+  const k = cols[0];
+  if (k === keyColumn || !(k in schema)) return;
+  if (!rows.every((r) => r[k] === null)) return;
+  for (let i = 0; i < rows.length; i++) rows[i][k] = decodeValue(ids[i], schema[k]);
+}
+
+/** Sort rows by key (issue #4), after the F-E back-fill. Python sorts the filled view. */
+function finishRows(
+  rows: Record<string, Typed>[],
+  ids: string[],
+  schema: Record<string, string>,
+  keyColumn: string,
+  columns: string[],
+  tMs: number | null,
+  identity?: IdentityManifest | null,
+): MirrorView {
+  backfillPriorKey(rows, ids, schema, keyColumn, tMs, identity);
+  rows.sort((a, b) => compareKeys(a[keyColumn], b[keyColumn]));
+  // An empty view keeps the manifest's column order (Python `pl.DataFrame(schema=...)`).
+  return { columns: rows.length === 0 ? Object.keys(schema) : columns, rows };
+}
+
 export function buildMirrorView(
   events: RawChangeEvent[],
   schema: Record<string, string>,
   keyColumn: string,
   T?: Date | "now",
+  identity?: IdentityManifest | null,
 ): MirrorView {
   const tMs = T === undefined || T === "now" ? null : (T as Date).getTime();
   const fields = Object.keys(schema).filter((c) => c !== keyColumn);
@@ -345,6 +425,7 @@ export function buildMirrorView(
   }
 
   const rows: Record<string, Typed>[] = [];
+  const ids: string[] = [];
   for (const entityId of order) {
     const last = latestEntity.get(entityId)!;
     if (last.field === DELETED_FIELD) continue; // currently deleted → omit
@@ -357,11 +438,11 @@ export function buildMirrorView(
       row[f] = cell ? decodeValue(cell.value, cell.dtype) : null;
     }
     rows.push(row);
+    ids.push(entityId);
   }
 
   // Deterministic key-sorted row order (issue #4) — matches Python build_mirror_view.
-  rows.sort((a, b) => compareKeys(a[keyColumn], b[keyColumn]));
-  return { columns, rows };
+  return finishRows(rows, ids, schema, keyColumn, columns, tMs, identity);
 }
 
 // --------------------------------------------------------------------------- //
@@ -602,6 +683,7 @@ export function buildMirrorViewIndexed(
   schema: Record<string, string>,
   keyColumn: string,
   T?: Date | "now",
+  identity?: IdentityManifest | null,
 ): MirrorView {
   const tMs =
     T === undefined || T === "now" ? Number.POSITIVE_INFINITY : (T as Date).getTime();
@@ -609,6 +691,7 @@ export function buildMirrorViewIndexed(
   const columns = [keyColumn, ...fields];
 
   const rows: Record<string, Typed>[] = [];
+  const ids: string[] = [];
   for (const entityId of index.order) {
     const life = index.lifecycle.get(entityId)!;
     const lastIdx = lastLEIndex(life, tMs);
@@ -628,11 +711,19 @@ export function buildMirrorViewIndexed(
       row[f] = ci < 0 ? null : decodeValue(hist[ci].value, hist[ci].dtype);
     }
     rows.push(row);
+    ids.push(entityId);
   }
 
   // Deterministic key-sorted row order (issue #4) — matches Python build_mirror_view.
-  rows.sort((a, b) => compareKeys(a[keyColumn], b[keyColumn]));
-  return { columns, rows };
+  return finishRows(
+    rows,
+    ids,
+    schema,
+    keyColumn,
+    columns,
+    Number.isFinite(tMs) ? tMs : null,
+    identity,
+  );
 }
 
 /** Indexed `snapPoints`: sorted unique event timestamps, read from the index. */
