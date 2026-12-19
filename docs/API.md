@@ -585,8 +585,14 @@ first write).
 ```python
 store.capture(
     df: pl.DataFrame,
-    key_column: str,
+    key_column: str | None = None,
     captured_at: datetime | None = None,
+    *,
+    key_columns: list[str] | None = None,
+    duplicates: str = "reject",          # "reject" | "occurrence"
+    ignore_columns: list[str] | None = None,
+    recipe_change: bool = False,
+    key_name: str = "row_key",
 ) -> dict
 ```
 
@@ -597,8 +603,13 @@ Diff `df` against current state and append one immutable events file (T015).
 | Parameter | Type | Description |
 |---|---|---|
 | `df` | `pl.DataFrame` | The typed snapshot to capture. |
-| `key_column` | `str` | Must be a column in `df`. Raises `ValueError` otherwise. |
+| `key_column` | `str \| None` | One key column; must be in `df`. Raises `ValueError` otherwise. |
 | `captured_at` | `datetime \| None` | Stamp the capture time; defaults to now (UTC). |
+| `key_columns` | `list[str] \| None` | Composite key. More than one column composes a Utf8 key stored under `key_name`; the source columns remain ordinary tracked columns. One of `key_column` / `key_columns` is required. |
+| `duplicates` | `str` | `"reject"` (default): a repeated key raises `ValueError`. `"occurrence"`: see below. |
+| `ignore_columns` | `list[str] \| None` | Columns left out of change detection. Written when a row is inserted, never updated afterwards. |
+| `recipe_change` | `bool` | Allow a capture whose identity recipe differs from the store's, and record the change. |
+| `key_name` | `str` | Name of the composed key column (default `row_key`). Must not collide with a frame column. |
 
 **Returns** `dict`:
 
@@ -609,7 +620,17 @@ Diff `df` against current state and append one immutable events file (T015).
 | `file` | `str` | `noop=False` only |
 | `noop` | `bool` | always |
 
-**Raises** `ValueError` — `key_column` not in `df.columns`.
+**Raises** `ValueError` — a key or ignore column not in `df.columns`; a repeated key under `duplicates="reject"`; a null single key; an identity recipe different from the store's without `recipe_change=True`.
+
+**Composite keys.** Each part is encoded as `~` for NULL or `<length>:<text>` otherwise, joined by `|`. NULL differs from the empty string, and a `|` inside a value cannot make two keys equal. The CLI (`flux compare --key a b`) uses the same function (`changelog.compose_key`).
+
+**Occurrence identity.** With `duplicates="occurrence"` a unique key becomes `<key>|#0`. Rows that share a key become `<key>|h<content-hash>|#<n>`: the hash covers the tracked columns (sha256 over a canonical text form, columns sorted by name), and `n` counts rows with the same key and hash. Nothing depends on source row order, so the same multiset of rows in any order is a no-op. Trade-offs:
+
+- Identity is multiset-correct, not row-lineage-correct. For a repeated key, a change to a tracked column is recorded as a delete of the old identity and an insert of the new one, not an update. A key that gains or loses its first duplicate also changes identity (`#0` to hashed form).
+- Identical duplicates are interchangeable. A change in their count is an insert or a delete of the highest `n`.
+- `ignore_columns` are excluded from the hash. Changing the tracked column set, the hash function or the text form changes every hashed identity; `hash_version` in the manifest records which.
+
+**Manifest.** Any non-default recipe is written to `manifest["identity"]`: `key_columns`, `key_column` (the stored key), `duplicates`, `ignore_columns`, `hash_version`, and `changes` (a list of `{at, from, to}` recipe-change events). Stores written before this feature, and calls with a single key, `reject` and no ignored columns, add nothing to the manifest and read as that default recipe.
 
 ---
 
