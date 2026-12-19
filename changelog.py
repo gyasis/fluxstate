@@ -224,7 +224,7 @@ def snapshot_id(df: pl.DataFrame, key_column: str) -> str:
 # Written to the manifest with an occurrence recipe. Bump when the canonical text
 # form or the hash function changes: ranks computed under another version are not
 # comparable.
-HASH_VERSION = "sha256-lenprefix-v1"
+HASH_VERSION = "sha256-lenprefix-v1+h16-occ1"
 DUPLICATES_MODES = ("reject", "occurrence")
 DEFAULT_KEY_NAME = "row_key"
 
@@ -266,33 +266,41 @@ def occurrence_key(
     dest: str,
     ignore: tuple[str, ...] = (),
 ) -> pl.DataFrame:
-    """Add ``dest`` = composed key + ``|#<rank>``.
+    """Add ``dest``, the identity of each row when keys may repeat.
 
-    The rank orders the rows of one key by a content hash of the tracked columns,
-    so it does not depend on source row order. Rows with a unique key get rank 0.
-    The hash is computed only for rows whose key repeats.
+    A row with a unique key gets ``<key>|#0``. Rows sharing a key get
+    ``<key>|h<content-hash>|#<n>``: the hash covers the tracked columns, and ``n``
+    counts rows with the same key and the same hash. Neither depends on source row
+    order. Adding, removing or changing one duplicate then touches only that row's
+    identity, never the others'. The hash is computed only for repeated keys.
     """
     tracked = [c for c in df.columns if c not in set(ignore)]
     d = compose_key(df.with_row_index("__row"), keys, "__k")
     dup = d.filter(d["__k"].is_duplicated())
     if dup.is_empty():
-        ranked = d.with_columns(pl.lit(0, dtype=pl.UInt32).alias("__r"))
+        suffix = pl.lit("|#0")
+        ranked = d
     else:
-        hashes = _content_hashes(dup.select(tracked), tracked)
+        hashes = [h[:16] for h in _content_hashes(dup.select(tracked), tracked)]
         dup = (
             dup.select("__row", "__k")
             .with_columns(pl.Series("__h", hashes))
-            .sort(["__k", "__h"])
-            .with_columns(pl.int_range(pl.len(), dtype=pl.UInt32).over("__k").alias("__r"))
-            .select("__row", "__r")
+            .with_columns(
+                pl.int_range(pl.len(), dtype=pl.UInt32).over(["__k", "__h"]).alias("__n")
+            )
+            .with_columns(
+                pl.concat_str(
+                    [pl.lit("|h"), pl.col("__h"), pl.lit("|#"), pl.col("__n").cast(pl.Utf8)]
+                ).alias("__s")
+            )
+            .select("__row", "__s")
         )
-        ranked = d.join(dup, on="__row", how="left").with_columns(pl.col("__r").fill_null(0))
+        ranked = d.join(dup, on="__row", how="left")
+        suffix = pl.col("__s").fill_null("|#0")
     return (
         ranked.sort("__row")
-        .with_columns(
-            pl.concat_str([pl.col("__k"), pl.lit("|#"), pl.col("__r").cast(pl.Utf8)]).alias(dest)
-        )
-        .drop("__row", "__k", "__r")
+        .with_columns(pl.concat_str([pl.col("__k"), suffix]).alias(dest))
+        .drop([c for c in ("__row", "__k", "__s") if c in ranked.columns])
     )
 
 
@@ -701,8 +709,8 @@ class ChangeLogStore:
         is a list. More than one column composes a null-safe, collision-free Utf8
         key stored as ``key_name``; the source columns stay as tracked columns.
         ``duplicates="reject"`` (default) refuses a repeated key.
-        ``duplicates="occurrence"`` identifies a repeated key's rows by key plus
-        rank over a content hash of the tracked columns, independent of row order.
+        ``duplicates="occurrence"`` identifies the rows of a repeated key by key plus
+        content hash plus a count of identical rows, independent of row order.
         ``ignore_columns`` are left out of change detection and written on insert
         only. The recipe is recorded in the manifest; a later capture with another
         recipe is refused unless ``recipe_change=True``.
