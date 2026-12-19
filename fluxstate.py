@@ -218,7 +218,7 @@ class FluxState:
 
         return mirror_table
 
-    def update_mirror_table(self, captured_at=None):
+    def update_mirror_table(self, captured_at=None, **identity):
         """Capture the current snapshot into the append-only change-log (FR-011 / API-1).
 
         **Behavior change, signature preserved.** Instead of mutating an in-memory
@@ -232,11 +232,19 @@ class FluxState:
         no-arg call still works) that lets callers stamp a deterministic capture
         time; defaults to now.
 
+        Optional keywords ``key_columns``, ``duplicates``, ``ignore_columns``,
+        ``recipe_change`` and ``key_name`` are forwarded to
+        :meth:`ChangeLogStore.capture` (row identity, feature 004).
+
         Returns the capture result dict (``events_added`` / ``snapshot_id`` /
         ``file`` / ``noop``).
         """
+        if "key_columns" in identity:
+            return self.store.capture(
+                self._source_table, captured_at=captured_at, **identity
+            )
         return self.store.capture(
-            self._source_table, self.key_column, captured_at=captured_at
+            self._source_table, self.key_column, captured_at=captured_at, **identity
         )
 
     def refresh_mirror(self, at=None):

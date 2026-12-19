@@ -94,6 +94,7 @@ copy of the world each time.
 - ✅ **Delete + resurrection continuity** — one continuous timeline per `entity_id`
 - ✅ **Glob-readable store** — plain Parquet; queryable by DuckDB / Polars with no FluxState code (no Delta/Iceberg)
 - ✅ **Pluggable storage backends** — local folder (default), object store (`s3`/`abfss`/`gcs`/UC Volume, `[remote]`), or a first-class **table** (`flux_events` + optional `flux_mirror`, `[table]`); platform sidecars (Databricks first). Core stays Polars+PyArrow; reconstruction is byte-identical across backends. See [`AGENTS.md`](AGENTS.md) + [`docs/DATABRICKS.md`](docs/DATABRICKS.md)
+- ✅ **Stable row identity** — composite keys, opt-in repeated keys (`duplicates="occurrence"`), opt-in ignored columns, recipe recorded in the manifest
 - ✅ **Wide-table safe** — row-hash-prefiltered keyed diff stays O(changed rows)
 - ✅ **Multi-format output** — Polars / Arrow (zero-copy) / Parquet / CSV
 - ✅ **Lightweight** — Polars + PyArrow only; no heavy runtime dependency
@@ -133,6 +134,24 @@ state      = fs.row_state(entity_id=3, T="now")            # {"state": ..., "res
 | `get_timeline(entity_id, field=None)` | Per-cell timeline `[{date, value}]`, typed. |
 | `row_state(entity_id, T="now")` | `{state: active\|deleted\|unborn, resurrected: bool}` for the lifecycle chain. |
 | `change_count(entity_id)` | Number of change events recorded for an entity. |
+
+### Row identity (composite keys, repeated keys, ignored columns)
+
+```python
+store.capture(df, key_columns=["order_id", "line_no"])                      # composite key
+store.capture(df, key_columns=["order_id"], duplicates="occurrence")        # keys may repeat
+store.capture(df, key_column="id", ignore_columns=["loaded_at"])            # not tracked
+```
+
+- Composite keys are null-safe and collision-free (NULL differs from `""`; a `|` inside a value is safe).
+- `duplicates="reject"` is the default. `"occurrence"` identifies the rows of a repeated key by key, content hash and a count of identical rows, independent of row order. It is multiset-correct, not row-lineage-correct: changing one of several duplicates records a delete plus an insert, not an update.
+- `ignore_columns` are a declared exception to the faithful-recorder rule: a change to them alone is not recorded. Their values date from the row's insert or its last tracked change. They are listed in the manifest (`store.ignored_columns()`).
+- Occurrence mode freezes the hashed column list (`hash_columns`) in the manifest, so adding a column later does not re-key repeated rows. Numeric key parts are canonical (`1` equals `1.0`).
+- The recipe is stored in the manifest. A capture with a different recipe is refused unless `recipe_change=True`.
+
+Behaviour changes in this release: re-inserting a deleted row now writes explicit NULL events, so old values no longer show through; a store written by the older CLI with `a|b` composite keys is refused by the new composition unless `--legacy-key-format` (or `legacy_key_format=True`) is passed; a different key column on an existing store is refused unless `recipe_change=True`.
+
+Details: [`docs/API.md`](docs/API.md) (`capture`).
 
 The reconstruction primitives also exist as module functions in `reconstruct.py`
 (`as_of`, `get_timeline`, `row_state`, `build_mirror_view`, …) taking a

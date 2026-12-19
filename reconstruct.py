@@ -18,7 +18,7 @@ from typing import Any, Optional
 
 import polars as pl
 
-from changelog import DELETED_FIELD, ChangeLogStore, decode_value, tag_to_dtype, to_utc
+from changelog import DELETED_FIELD, ChangeLogStore, decode_value, dtype_tag, tag_to_dtype, to_utc
 
 
 def _resolve_T(T: str | datetime | None) -> Optional[datetime]:
@@ -145,7 +145,43 @@ def build_mirror_view(store: ChangeLogStore, T: str | datetime = "now") -> pl.Da
     # entities sharing one timestamp follows insertion/pivot order, which is
     # implementation-defined and diverged from the JS viewer. Sorting by the key
     # on BOTH sides makes the mirror-view row order a stable, matching contract.
+    view = _backfill_prior_key(store, view, key_column, pl_schema, as_of)
     return view.sort(key_column)
+
+
+def _backfill_prior_key(
+    store: ChangeLogStore,
+    view: pl.DataFrame,
+    key_column: str,
+    pl_schema: dict,
+    as_of: Optional[datetime],
+) -> pl.DataFrame:
+    """Fill the old source key column for a view taken before a recipe change.
+
+    Before a ``recipe_change`` the entity id WAS the value of the old single key
+    column ``K``, which was never stored as a cell. After the change the store's
+    key column is another name, so ``K`` would read NULL. For such a view ``K`` is
+    rebuilt from the entity id. Views at or after the latest change, and old
+    recipes that were composite or repeated-key, are left as stored.
+    """
+    if as_of is None:
+        return view
+    changes = (store.read_manifest().get("identity") or {}).get("changes") or []
+    later = [c for c in changes if to_utc(datetime.fromisoformat(c["at"])) > as_of]
+    if not later:
+        return view
+    old = min(later, key=lambda c: c["at"])["from"] or {}
+    cols = old.get("key_columns") or []
+    if len(cols) != 1 or old.get("duplicates") != "reject":
+        return view
+    k = cols[0]
+    if k == key_column or k not in view.columns or view[k].null_count() != view.height:
+        return view
+    tag = dtype_tag(pl_schema[k])
+    filled = view[key_column].map_elements(
+        lambda v, _t=tag: decode_value(v, _t), return_dtype=pl_schema[k]
+    )
+    return view.with_columns(filled.alias(k))
 
 
 # --------------------------------------------------------------------------- #

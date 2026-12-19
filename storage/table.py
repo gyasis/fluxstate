@@ -319,6 +319,7 @@ class TableBackend:
         key_column: str,
         schema: dict,
         stamp: Optional[datetime] = None,
+        identity: Optional[dict] = None,
     ) -> dict:
         """Atomically append one immutable events part + commit the descriptor (FE-1/M-3).
 
@@ -343,6 +344,8 @@ class TableBackend:
 
         manifest = self.read_manifest()
         manifest["key_column"] = key_column
+        if identity is not None:
+            manifest["identity"] = identity
         # Append-only schema UNION (not overwrite) — matches LocalFolderStore.
         merged_schema = dict(manifest.get("schema") or {})
         merged_schema.update(schema)

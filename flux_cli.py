@@ -27,7 +27,7 @@ from typing import Any, Optional, Sequence
 
 import polars as pl
 
-from changelog import ChangeLogStore, to_utc
+from changelog import ChangeLogStore, compose_key, to_utc
 import reconstruct
 from fluxstate import FluxState
 
@@ -145,13 +145,14 @@ def cmd_capture(args: argparse.Namespace) -> int:
 
 
 def _compose_key(df: pl.DataFrame, keys: Sequence[str], dest: str) -> pl.DataFrame:
-    """One composite key column from one-or-more columns (null-safe ``a|b|c``). A single key that
-    already equals ``dest`` is left as-is; otherwise the synthesized column is added/overwritten."""
-    if len(keys) == 1 and keys[0] == dest:
-        return df
-    return df.with_columns(
-        pl.concat_str([pl.col(k).cast(pl.Utf8).fill_null("") for k in keys], separator="|").alias(dest)
-    )
+    """One key column from one-or-more columns. Several keys use the library's null-safe,
+    collision-free composition (``changelog.compose_key``). A single key that already equals
+    ``dest`` is left as-is; a single key under another name is copied as plain text."""
+    if len(keys) == 1:
+        if keys[0] == dest:
+            return df
+        return df.with_columns(pl.col(keys[0]).cast(pl.Utf8).alias(dest))
+    return compose_key(df, keys, dest)
 
 
 def _diff_counts(before: pl.DataFrame, after: pl.DataFrame, key: str) -> dict:
@@ -191,6 +192,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         print(f"flux: --key column(s) not in both inputs: {missing}", file=sys.stderr)
         return 2
     dest = args.key_name or (keys[0] if len(keys) == 1 else "row_key")
+    before_src, after_src = before, after
     before = _compose_key(before, keys, dest)
     after = _compose_key(after, keys, dest)
     for label, df in (("before", before), ("after", after)):
@@ -203,8 +205,17 @@ def cmd_compare(args: argparse.Namespace) -> int:
     at_a = datetime.fromisoformat(args.at_after) if args.at_after else datetime(1970, 1, 2, tzinfo=timezone.utc)
     store = ChangeLogStore(args.store)
     try:
-        r1 = store.capture(before, key_column=dest, captured_at=at_b)
-        r2 = store.capture(after, key_column=dest, captured_at=at_a)
+        if len(keys) > 1:
+            kw = dict(
+                key_columns=keys,
+                key_name=dest,
+                legacy_key_format=bool(getattr(args, "legacy_key_format", False)),
+            )
+            r1 = store.capture(before_src, captured_at=at_b, **kw)
+            r2 = store.capture(after_src, captured_at=at_a, **kw)
+        else:
+            r1 = store.capture(before, key_column=dest, captured_at=at_b)
+            r2 = store.capture(after, key_column=dest, captured_at=at_a)
     except ValueError as exc:
         print(f"flux: {exc}", file=sys.stderr)
         return 2
@@ -476,6 +487,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--key-name", metavar="<col>",
         help="name for the synthesized composite key column (default: row_key)",
+    )
+    p.add_argument(
+        "--legacy-key-format", action="store_true",
+        help="compose multi-column keys in the pre-004 a|b form, to append to an older store",
     )
     p.add_argument("--at-before", metavar="<ISO>", help="captured-at for the before snapshot (ISO 8601)")
     p.add_argument("--at-after", metavar="<ISO>", help="captured-at for the after snapshot (ISO 8601)")

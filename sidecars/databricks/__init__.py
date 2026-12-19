@@ -150,6 +150,7 @@ class DeltaBackend(TableBackend):
         key_column: str,
         schema: dict,
         stamp: Optional[datetime] = None,
+        identity: Optional[dict] = None,
     ) -> dict:
         """Append one immutable Delta commit + record its file set in the descriptor.
 
@@ -182,6 +183,8 @@ class DeltaBackend(TableBackend):
 
         manifest = self.read_manifest()
         manifest["key_column"] = key_column
+        if identity is not None:
+            manifest["identity"] = identity
         # Append-only schema UNION (not overwrite) — matches every other backend.
         merged_schema = dict(manifest.get("schema") or {})
         merged_schema.update(schema)
