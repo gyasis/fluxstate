@@ -27,6 +27,8 @@
   import {
     decodeValue,
     changeDirection,
+    identityMode,
+    type IdentityManifest,
     type ReconIndex,
     type Typed,
   } from "./reconstruct";
@@ -51,6 +53,8 @@
     index: ReconIndex;
     /** Manifest schema map — column → dtype tag (for decoding cell values). */
     schema: Record<string, string>;
+    /** Row-identity recipe from the manifest (feature 004), or null. */
+    identity?: IdentityManifest | null;
     /** Current as-of instant — drives the inspector "now" marker. */
     T: Date;
     /** Hover target (null ⇒ no peek). */
@@ -62,6 +66,7 @@
   let {
     index,
     schema,
+    identity = null,
     T,
     peek = null,
     pinned = $bindable(null),
@@ -227,7 +232,7 @@
 
     return {
       title: `${entityId} · ${field}`,
-      sub: `${tl.length} change events · ${totalRow} total on row`,
+      sub: `${tl.length} change events · ${totalRow} total on row · identity ${identityMode(entityId, identity)}`,
       events,
       sparkline,
       W,

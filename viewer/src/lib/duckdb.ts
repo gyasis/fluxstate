@@ -16,6 +16,7 @@
 //           of feature 001.
 
 import * as duckdb from "@duckdb/duckdb-wasm";
+import type { IdentityManifest } from "./reconstruct.ts";
 
 // ───────────────────────────────────────────────────────────────────────────
 // Types (kept in sync with the stubs that reconstruct.ts imports).
@@ -49,6 +50,8 @@ export interface Manifest {
   store_name: string;
   key_column: string;
   schema: Record<string, string>;
+  /** Row-identity recipe (feature 004); absent means the default recipe. */
+  identity?: IdentityManifest | null;
   events: ManifestEvent[];
   checkpoints: unknown[];
 }
@@ -353,6 +356,7 @@ function parseManifest(raw: unknown): Manifest {
     store_name: String(m.store_name ?? ""),
     key_column: String(m.key_column ?? ""),
     schema: (m.schema as Record<string, string>) ?? {},
+    identity: (m.identity as IdentityManifest | null | undefined) ?? null,
     events,
     checkpoints: Array.isArray(m.checkpoints) ? m.checkpoints : [],
   };
