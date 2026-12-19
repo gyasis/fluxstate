@@ -8,6 +8,7 @@
     "flag": "bool",
     "seen": "datetime[us, UTC]"
   },
+  "identity": null,
   "snap_points": [
     "2026-01-01T00:00:00+00:00",
     "2026-01-02T00:00:00+00:00",
@@ -675,6 +676,5439 @@
       "value": "2026-01-05T00:00:00+00:00",
       "dtype": "datetime[us, UTC]",
       "snapshot_id": "4f748d9f3d40d469"
+    }
+  ],
+  "extra_stores": [
+    {
+      "store": "composite",
+      "key_column": "row_key",
+      "schema": {
+        "row_key": "utf8",
+        "region": "utf8",
+        "code": "utf8",
+        "qty": "int64"
+      },
+      "identity": {
+        "key_columns": [
+          "region",
+          "code"
+        ],
+        "key_column": "row_key",
+        "duplicates": "reject",
+        "ignore_columns": [],
+        "hash_columns": null,
+        "hash_version": null,
+        "key_format_version": 2
+      },
+      "ignored_columns": [],
+      "snap_points": [
+        "2026-02-01T00:00:00+00:00",
+        "2026-02-02T00:00:00+00:00",
+        "2026-02-03T00:00:00+00:00"
+      ],
+      "probes": [
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "region",
+              "code",
+              "qty"
+            ],
+            "rows": []
+          },
+          "T": "2026-01-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "0:|0:",
+          "T": "2026-01-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:a|3:b|c",
+          "T": "2026-01-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "3:a|b|1:c",
+          "T": "2026-01-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "~|0:",
+          "T": "2026-01-31T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "region",
+              "code",
+              "qty"
+            ],
+            "rows": [
+              [
+                "0:|0:",
+                "",
+                "",
+                2
+              ],
+              [
+                "1:a|3:b|c",
+                "a",
+                "b|c",
+                4
+              ],
+              [
+                "3:a|b|1:c",
+                "a|b",
+                "c",
+                3
+              ],
+              [
+                "~|0:",
+                null,
+                "",
+                1
+              ]
+            ]
+          },
+          "T": "2026-02-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "0:|0:",
+          "T": "2026-02-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:a|3:b|c",
+          "T": "2026-02-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3:a|b|1:c",
+          "T": "2026-02-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "~|0:",
+          "T": "2026-02-01T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "region",
+              "code",
+              "qty"
+            ],
+            "rows": [
+              [
+                "0:|0:",
+                "",
+                "",
+                2
+              ],
+              [
+                "1:a|3:b|c",
+                "a",
+                "b|c",
+                4
+              ],
+              [
+                "3:a|b|1:c",
+                "a|b",
+                "c",
+                3
+              ],
+              [
+                "~|0:",
+                null,
+                "",
+                1
+              ]
+            ]
+          },
+          "T": "2026-02-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "0:|0:",
+          "T": "2026-02-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:a|3:b|c",
+          "T": "2026-02-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3:a|b|1:c",
+          "T": "2026-02-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "~|0:",
+          "T": "2026-02-01T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "region",
+              "code",
+              "qty"
+            ],
+            "rows": [
+              [
+                "0:|0:",
+                "",
+                "",
+                2
+              ],
+              [
+                "1:a|3:b|c",
+                "a",
+                "b|c",
+                4
+              ],
+              [
+                "3:a|b|1:c",
+                "a|b",
+                "c",
+                3
+              ],
+              [
+                "~|0:",
+                null,
+                "",
+                5
+              ]
+            ]
+          },
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "0:|0:",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:a|3:b|c",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3:a|b|1:c",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "~|0:",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "region",
+              "code",
+              "qty"
+            ],
+            "rows": [
+              [
+                "0:|0:",
+                "",
+                "",
+                2
+              ],
+              [
+                "1:a|3:b|c",
+                "a",
+                "b|c",
+                4
+              ],
+              [
+                "3:a|b|1:c",
+                "a|b",
+                "c",
+                3
+              ],
+              [
+                "~|0:",
+                null,
+                "",
+                5
+              ]
+            ]
+          },
+          "T": "2026-02-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "0:|0:",
+          "T": "2026-02-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:a|3:b|c",
+          "T": "2026-02-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3:a|b|1:c",
+          "T": "2026-02-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "~|0:",
+          "T": "2026-02-02T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "region",
+              "code",
+              "qty"
+            ],
+            "rows": [
+              [
+                "1:a|3:b|c",
+                "a",
+                "b|c",
+                4
+              ],
+              [
+                "3:a|b|1:c",
+                "a|b",
+                "c",
+                3
+              ],
+              [
+                "~|0:",
+                null,
+                "",
+                5
+              ]
+            ]
+          },
+          "T": "2026-02-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "0:|0:",
+          "T": "2026-02-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:a|3:b|c",
+          "T": "2026-02-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3:a|b|1:c",
+          "T": "2026-02-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "~|0:",
+          "T": "2026-02-03T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "region",
+              "code",
+              "qty"
+            ],
+            "rows": [
+              [
+                "1:a|3:b|c",
+                "a",
+                "b|c",
+                4
+              ],
+              [
+                "3:a|b|1:c",
+                "a|b",
+                "c",
+                3
+              ],
+              [
+                "~|0:",
+                null,
+                "",
+                5
+              ]
+            ]
+          },
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "0:|0:",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:a|3:b|c",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3:a|b|1:c",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "~|0:",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 4,
+          "entity_id": "0:|0:"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "",
+              "field": "code"
+            },
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 2,
+              "field": "qty"
+            },
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "",
+              "field": "region"
+            },
+            {
+              "date": "2026-02-03T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "0:|0:"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": ""
+            }
+          ],
+          "entity_id": "0:|0:",
+          "field": "code"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": ""
+          },
+          "entity_id": "0:|0:",
+          "field": "code",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": ""
+          },
+          "entity_id": "0:|0:",
+          "field": "code",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 2
+            }
+          ],
+          "entity_id": "0:|0:",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": 2
+          },
+          "entity_id": "0:|0:",
+          "field": "qty",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": 2
+          },
+          "entity_id": "0:|0:",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": ""
+            }
+          ],
+          "entity_id": "0:|0:",
+          "field": "region"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": ""
+          },
+          "entity_id": "0:|0:",
+          "field": "region",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": ""
+          },
+          "entity_id": "0:|0:",
+          "field": "region",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 3,
+          "entity_id": "1:a|3:b|c"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "b|c",
+              "field": "code"
+            },
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 4,
+              "field": "qty"
+            },
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "a",
+              "field": "region"
+            }
+          ],
+          "entity_id": "1:a|3:b|c"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "b|c"
+            }
+          ],
+          "entity_id": "1:a|3:b|c",
+          "field": "code"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "b|c"
+          },
+          "entity_id": "1:a|3:b|c",
+          "field": "code",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "b|c"
+          },
+          "entity_id": "1:a|3:b|c",
+          "field": "code",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 4
+            }
+          ],
+          "entity_id": "1:a|3:b|c",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": 4
+          },
+          "entity_id": "1:a|3:b|c",
+          "field": "qty",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": 4
+          },
+          "entity_id": "1:a|3:b|c",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "a"
+            }
+          ],
+          "entity_id": "1:a|3:b|c",
+          "field": "region"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "a"
+          },
+          "entity_id": "1:a|3:b|c",
+          "field": "region",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "a"
+          },
+          "entity_id": "1:a|3:b|c",
+          "field": "region",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 3,
+          "entity_id": "3:a|b|1:c"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "c",
+              "field": "code"
+            },
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 3,
+              "field": "qty"
+            },
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "a|b",
+              "field": "region"
+            }
+          ],
+          "entity_id": "3:a|b|1:c"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "c"
+            }
+          ],
+          "entity_id": "3:a|b|1:c",
+          "field": "code"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "c"
+          },
+          "entity_id": "3:a|b|1:c",
+          "field": "code",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "c"
+          },
+          "entity_id": "3:a|b|1:c",
+          "field": "code",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 3
+            }
+          ],
+          "entity_id": "3:a|b|1:c",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": 3
+          },
+          "entity_id": "3:a|b|1:c",
+          "field": "qty",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": 3
+          },
+          "entity_id": "3:a|b|1:c",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "a|b"
+            }
+          ],
+          "entity_id": "3:a|b|1:c",
+          "field": "region"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "a|b"
+          },
+          "entity_id": "3:a|b|1:c",
+          "field": "region",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": "a|b"
+          },
+          "entity_id": "3:a|b|1:c",
+          "field": "region",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 3,
+          "entity_id": "~|0:"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": "",
+              "field": "code"
+            },
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 1,
+              "field": "qty"
+            },
+            {
+              "date": "2026-02-02T00:00:00+00:00",
+              "value": 5,
+              "field": "qty"
+            }
+          ],
+          "entity_id": "~|0:"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": ""
+            }
+          ],
+          "entity_id": "~|0:",
+          "field": "code"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": ""
+          },
+          "entity_id": "~|0:",
+          "field": "code",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-01T00:00:00+00:00",
+            "value": ""
+          },
+          "entity_id": "~|0:",
+          "field": "code",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-02-01T00:00:00+00:00",
+              "value": 1
+            },
+            {
+              "date": "2026-02-02T00:00:00+00:00",
+              "value": 5
+            }
+          ],
+          "entity_id": "~|0:",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-02T00:00:00+00:00",
+            "value": 5
+          },
+          "entity_id": "~|0:",
+          "field": "qty",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-02-02T00:00:00+00:00",
+            "value": 5
+          },
+          "entity_id": "~|0:",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [],
+          "entity_id": "~|0:",
+          "field": "region"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "~|0:",
+          "field": "region",
+          "T": "2026-02-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "~|0:",
+          "field": "region",
+          "T": null
+        }
+      ],
+      "events": [
+        {
+          "entity_id": "0:|0:",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "code",
+          "value": "",
+          "dtype": "utf8",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "0:|0:",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "2",
+          "dtype": "int64",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "0:|0:",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "region",
+          "value": "",
+          "dtype": "utf8",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "1:a|3:b|c",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "code",
+          "value": "b|c",
+          "dtype": "utf8",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "1:a|3:b|c",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "4",
+          "dtype": "int64",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "1:a|3:b|c",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "region",
+          "value": "a",
+          "dtype": "utf8",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "3:a|b|1:c",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "code",
+          "value": "c",
+          "dtype": "utf8",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "3:a|b|1:c",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "3",
+          "dtype": "int64",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "3:a|b|1:c",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "region",
+          "value": "a|b",
+          "dtype": "utf8",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "~|0:",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "code",
+          "value": "",
+          "dtype": "utf8",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "~|0:",
+          "timestamp": "2026-02-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "2d4a44ec72f682be"
+        },
+        {
+          "entity_id": "~|0:",
+          "timestamp": "2026-02-02T00:00:00+00:00",
+          "field": "qty",
+          "value": "5",
+          "dtype": "int64",
+          "snapshot_id": "8495c2b264514f59"
+        },
+        {
+          "entity_id": "0:|0:",
+          "timestamp": "2026-02-03T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "8f3903157fcbb10c"
+        }
+      ]
+    },
+    {
+      "store": "occurrence",
+      "key_column": "row_key",
+      "schema": {
+        "row_key": "utf8",
+        "order_no": "int64",
+        "sku": "utf8",
+        "qty": "int64",
+        "loaded": "utf8"
+      },
+      "identity": {
+        "key_columns": [
+          "order_no"
+        ],
+        "key_column": "row_key",
+        "duplicates": "occurrence",
+        "ignore_columns": [
+          "loaded"
+        ],
+        "hash_columns": [
+          "order_no",
+          "qty",
+          "sku"
+        ],
+        "hash_version": "sha256-lenprefix-v2-canonnum+h16-occ1",
+        "key_format_version": 2
+      },
+      "ignored_columns": [
+        "loaded"
+      ],
+      "snap_points": [
+        "2026-03-01T00:00:00+00:00",
+        "2026-03-03T00:00:00+00:00",
+        "2026-03-04T00:00:00+00:00"
+      ],
+      "probes": [
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "order_no",
+              "sku",
+              "qty",
+              "loaded"
+            ],
+            "rows": []
+          },
+          "T": "2026-02-28T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "T": "2026-02-28T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "T": "2026-02-28T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "T": "2026-02-28T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "T": "2026-02-28T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "T": "2026-02-28T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-02-28T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "order_no",
+              "sku",
+              "qty",
+              "loaded"
+            ],
+            "rows": [
+              [
+                "1:1|ha21f657f6e750306|#0",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|ha21f657f6e750306|#1",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|hfdd0a01209d4ce1e|#0",
+                1,
+                "cap",
+                2,
+                "w1"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "ink",
+                5,
+                "w1"
+              ]
+            ]
+          },
+          "T": "2026-03-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "T": "2026-03-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "T": "2026-03-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "T": "2026-03-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "T": "2026-03-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "T": "2026-03-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-03-01T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "order_no",
+              "sku",
+              "qty",
+              "loaded"
+            ],
+            "rows": [
+              [
+                "1:1|ha21f657f6e750306|#0",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|ha21f657f6e750306|#1",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|hfdd0a01209d4ce1e|#0",
+                1,
+                "cap",
+                2,
+                "w1"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "ink",
+                5,
+                "w1"
+              ]
+            ]
+          },
+          "T": "2026-03-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "T": "2026-03-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "T": "2026-03-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "T": "2026-03-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "T": "2026-03-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "T": "2026-03-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-03-02T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "order_no",
+              "sku",
+              "qty",
+              "loaded"
+            ],
+            "rows": [
+              [
+                "1:1|ha21f657f6e750306|#0",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|ha21f657f6e750306|#1",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|ha21f657f6e750306|#2",
+                1,
+                "pen",
+                1,
+                "w3"
+              ],
+              [
+                "1:1|hfdd0a01209d4ce1e|#0",
+                1,
+                "cap",
+                2,
+                "w1"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "ink",
+                6,
+                "w3"
+              ]
+            ]
+          },
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "order_no",
+              "sku",
+              "qty",
+              "loaded"
+            ],
+            "rows": [
+              [
+                "1:1|ha21f657f6e750306|#0",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|ha21f657f6e750306|#1",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|ha21f657f6e750306|#2",
+                1,
+                "pen",
+                1,
+                "w3"
+              ],
+              [
+                "1:1|hfdd0a01209d4ce1e|#0",
+                1,
+                "cap",
+                2,
+                "w1"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "ink",
+                6,
+                "w3"
+              ]
+            ]
+          },
+          "T": "2026-03-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "T": "2026-03-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "T": "2026-03-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "T": "2026-03-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "T": "2026-03-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "T": "2026-03-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-03-03T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "order_no",
+              "sku",
+              "qty",
+              "loaded"
+            ],
+            "rows": [
+              [
+                "1:1|ha21f657f6e750306|#0",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|hc7c0193415a508d1|#0",
+                1,
+                "cap",
+                3,
+                "w4"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "ink",
+                6,
+                "w3"
+              ]
+            ]
+          },
+          "T": "2026-03-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "T": "2026-03-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "T": "2026-03-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "T": "2026-03-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "T": "2026-03-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "T": "2026-03-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-03-04T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "order_no",
+              "sku",
+              "qty",
+              "loaded"
+            ],
+            "rows": [
+              [
+                "1:1|ha21f657f6e750306|#0",
+                1,
+                "pen",
+                1,
+                "w1"
+              ],
+              [
+                "1:1|hc7c0193415a508d1|#0",
+                1,
+                "cap",
+                3,
+                "w4"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "ink",
+                6,
+                "w3"
+              ]
+            ]
+          },
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 4,
+          "entity_id": "1:1|ha21f657f6e750306|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1",
+              "field": "loaded"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1,
+              "field": "order_no"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1,
+              "field": "qty"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "pen",
+              "field": "sku"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "loaded"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "w1"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "loaded",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "w1"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "loaded",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "order_no"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "order_no",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "order_no",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "qty",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "pen"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "sku"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "pen"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "sku",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "pen"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "field": "sku",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 5,
+          "entity_id": "1:1|ha21f657f6e750306|#1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1",
+              "field": "loaded"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1,
+              "field": "order_no"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1,
+              "field": "qty"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "pen",
+              "field": "sku"
+            },
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "loaded"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "w1"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "loaded",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "w1"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "loaded",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "order_no"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "order_no",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "order_no",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "qty",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "pen"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "sku"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "pen"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "sku",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "pen"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "field": "sku",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 5,
+          "entity_id": "1:1|ha21f657f6e750306|#2"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": "w3",
+              "field": "loaded"
+            },
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": 1,
+              "field": "order_no"
+            },
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": 1,
+              "field": "qty"
+            },
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": "pen",
+              "field": "sku"
+            },
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#2"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": "w3"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "loaded"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": "w3"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "loaded",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": "w3"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "loaded",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "order_no"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "order_no",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "order_no",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "qty",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": "pen"
+            }
+          ],
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "sku"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": "pen"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "sku",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": "pen"
+          },
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "field": "sku",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 4,
+          "entity_id": "1:1|hc7c0193415a508d1|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": "w4",
+              "field": "loaded"
+            },
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": 1,
+              "field": "order_no"
+            },
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": 3,
+              "field": "qty"
+            },
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": "cap",
+              "field": "sku"
+            }
+          ],
+          "entity_id": "1:1|hc7c0193415a508d1|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": "w4"
+            }
+          ],
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "loaded"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "loaded",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-04T00:00:00+00:00",
+            "value": "w4"
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "loaded",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "order_no"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "order_no",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-04T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "order_no",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": 3
+            }
+          ],
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "qty",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-04T00:00:00+00:00",
+            "value": 3
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": "cap"
+            }
+          ],
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "sku"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "sku",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-04T00:00:00+00:00",
+            "value": "cap"
+          },
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "field": "sku",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 5,
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1",
+              "field": "loaded"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1,
+              "field": "order_no"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 2,
+              "field": "qty"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "cap",
+              "field": "sku"
+            },
+            {
+              "date": "2026-03-04T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1"
+            }
+          ],
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "loaded"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "w1"
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "loaded",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "w1"
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "loaded",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "order_no"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "order_no",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "order_no",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 2
+            }
+          ],
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 2
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "qty",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 2
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "cap"
+            }
+          ],
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "sku"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "cap"
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "sku",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "cap"
+          },
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "field": "sku",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 6,
+          "entity_id": "1:2|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1",
+              "field": "loaded"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 2,
+              "field": "order_no"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 5,
+              "field": "qty"
+            },
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "ink",
+              "field": "sku"
+            },
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": "w3",
+              "field": "loaded"
+            },
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": 6,
+              "field": "qty"
+            }
+          ],
+          "entity_id": "1:2|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "w1"
+            },
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": "w3"
+            }
+          ],
+          "entity_id": "1:2|#0",
+          "field": "loaded"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": "w3"
+          },
+          "entity_id": "1:2|#0",
+          "field": "loaded",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": "w3"
+          },
+          "entity_id": "1:2|#0",
+          "field": "loaded",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 2
+            }
+          ],
+          "entity_id": "1:2|#0",
+          "field": "order_no"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 2
+          },
+          "entity_id": "1:2|#0",
+          "field": "order_no",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": 2
+          },
+          "entity_id": "1:2|#0",
+          "field": "order_no",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": 5
+            },
+            {
+              "date": "2026-03-03T00:00:00+00:00",
+              "value": 6
+            }
+          ],
+          "entity_id": "1:2|#0",
+          "field": "qty"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": 6
+          },
+          "entity_id": "1:2|#0",
+          "field": "qty",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-03T00:00:00+00:00",
+            "value": 6
+          },
+          "entity_id": "1:2|#0",
+          "field": "qty",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-03-01T00:00:00+00:00",
+              "value": "ink"
+            }
+          ],
+          "entity_id": "1:2|#0",
+          "field": "sku"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "ink"
+          },
+          "entity_id": "1:2|#0",
+          "field": "sku",
+          "T": "2026-03-03T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-03-01T00:00:00+00:00",
+            "value": "ink"
+          },
+          "entity_id": "1:2|#0",
+          "field": "sku",
+          "T": null
+        }
+      ],
+      "events": [
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "loaded",
+          "value": "w1",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "order_no",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "sku",
+          "value": "pen",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "loaded",
+          "value": "w1",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "order_no",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "sku",
+          "value": "pen",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "loaded",
+          "value": "w1",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "order_no",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "2",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "sku",
+          "value": "cap",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "loaded",
+          "value": "w1",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "order_no",
+          "value": "2",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "qty",
+          "value": "5",
+          "dtype": "int64",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-03-01T00:00:00+00:00",
+          "field": "sku",
+          "value": "ink",
+          "dtype": "utf8",
+          "snapshot_id": "9d3a8042ad1db02b"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "timestamp": "2026-03-03T00:00:00+00:00",
+          "field": "loaded",
+          "value": "w3",
+          "dtype": "utf8",
+          "snapshot_id": "019e492d3c0b425c"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "timestamp": "2026-03-03T00:00:00+00:00",
+          "field": "order_no",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "019e492d3c0b425c"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "timestamp": "2026-03-03T00:00:00+00:00",
+          "field": "qty",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "019e492d3c0b425c"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "timestamp": "2026-03-03T00:00:00+00:00",
+          "field": "sku",
+          "value": "pen",
+          "dtype": "utf8",
+          "snapshot_id": "019e492d3c0b425c"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-03-03T00:00:00+00:00",
+          "field": "loaded",
+          "value": "w3",
+          "dtype": "utf8",
+          "snapshot_id": "019e492d3c0b425c"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-03-03T00:00:00+00:00",
+          "field": "qty",
+          "value": "6",
+          "dtype": "int64",
+          "snapshot_id": "019e492d3c0b425c"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#1",
+          "timestamp": "2026-03-04T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "1f969b7b41748b9a"
+        },
+        {
+          "entity_id": "1:1|ha21f657f6e750306|#2",
+          "timestamp": "2026-03-04T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "1f969b7b41748b9a"
+        },
+        {
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "timestamp": "2026-03-04T00:00:00+00:00",
+          "field": "loaded",
+          "value": "w4",
+          "dtype": "utf8",
+          "snapshot_id": "1f969b7b41748b9a"
+        },
+        {
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "timestamp": "2026-03-04T00:00:00+00:00",
+          "field": "order_no",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "1f969b7b41748b9a"
+        },
+        {
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "timestamp": "2026-03-04T00:00:00+00:00",
+          "field": "qty",
+          "value": "3",
+          "dtype": "int64",
+          "snapshot_id": "1f969b7b41748b9a"
+        },
+        {
+          "entity_id": "1:1|hc7c0193415a508d1|#0",
+          "timestamp": "2026-03-04T00:00:00+00:00",
+          "field": "sku",
+          "value": "cap",
+          "dtype": "utf8",
+          "snapshot_id": "1f969b7b41748b9a"
+        },
+        {
+          "entity_id": "1:1|hfdd0a01209d4ce1e|#0",
+          "timestamp": "2026-03-04T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "1f969b7b41748b9a"
+        }
+      ]
+    },
+    {
+      "store": "recipe_change",
+      "key_column": "row_key",
+      "schema": {
+        "customer_id": "int64",
+        "name": "utf8",
+        "row_key": "utf8"
+      },
+      "identity": {
+        "key_columns": [
+          "customer_id"
+        ],
+        "key_column": "row_key",
+        "duplicates": "occurrence",
+        "ignore_columns": [],
+        "hash_columns": [
+          "customer_id",
+          "name"
+        ],
+        "hash_version": "sha256-lenprefix-v2-canonnum+h16-occ1",
+        "key_format_version": 2,
+        "changes": [
+          {
+            "at": "2026-04-03T00:00:00+00:00",
+            "from": {
+              "key_columns": [
+                "customer_id"
+              ],
+              "key_column": "customer_id",
+              "duplicates": "reject",
+              "ignore_columns": [],
+              "hash_columns": null,
+              "hash_version": null,
+              "key_format_version": null
+            },
+            "to": {
+              "key_columns": [
+                "customer_id"
+              ],
+              "key_column": "row_key",
+              "duplicates": "occurrence",
+              "ignore_columns": [],
+              "hash_columns": [
+                "customer_id",
+                "name"
+              ],
+              "hash_version": "sha256-lenprefix-v2-canonnum+h16-occ1",
+              "key_format_version": 2
+            }
+          }
+        ]
+      },
+      "ignored_columns": [],
+      "snap_points": [
+        "2026-04-01T00:00:00+00:00",
+        "2026-04-02T00:00:00+00:00",
+        "2026-04-03T00:00:00+00:00",
+        "2026-04-04T00:00:00+00:00"
+      ],
+      "probes": [
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "customer_id",
+              "name",
+              "row_key"
+            ],
+            "rows": []
+          },
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-03-31T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                1,
+                "ann"
+              ],
+              [
+                "2",
+                2,
+                "ben"
+              ]
+            ]
+          },
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-01T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                1,
+                "ann"
+              ],
+              [
+                "2",
+                2,
+                "ben"
+              ]
+            ]
+          },
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-01T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                1,
+                "ann"
+              ],
+              [
+                "2",
+                2,
+                "bea"
+              ],
+              [
+                "3",
+                3,
+                "cy"
+              ]
+            ]
+          },
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-02T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                1,
+                "ann"
+              ],
+              [
+                "2",
+                2,
+                "bea"
+              ],
+              [
+                "3",
+                3,
+                "cy"
+              ]
+            ]
+          },
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1:1|#0",
+                1,
+                "ann"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "bea"
+              ],
+              [
+                "1:3|#0",
+                3,
+                "cy"
+              ]
+            ]
+          },
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-03T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1:1|#0",
+                1,
+                "ann"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "bea"
+              ],
+              [
+                "1:3|#0",
+                3,
+                "cy"
+              ]
+            ]
+          },
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-03T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1:1|#0",
+                1,
+                "ann"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "bea"
+              ],
+              [
+                "1:3|hc0562bc538e3190f|#0",
+                3,
+                "cy"
+              ],
+              [
+                "1:3|hc0562bc538e3190f|#1",
+                3,
+                "cy"
+              ]
+            ]
+          },
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-04T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "row_key",
+              "customer_id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1:1|#0",
+                1,
+                "ann"
+              ],
+              [
+                "1:2|#0",
+                2,
+                "bea"
+              ],
+              [
+                "1:3|hc0562bc538e3190f|#0",
+                3,
+                "cy"
+              ],
+              [
+                "1:3|hc0562bc538e3190f|#1",
+                3,
+                "cy"
+              ]
+            ]
+          },
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:1|#0",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:2|#0",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1:3|#0",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 2,
+          "entity_id": "1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-01T00:00:00+00:00",
+              "value": "ann",
+              "field": "name"
+            },
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [],
+          "entity_id": "1",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-01T00:00:00+00:00",
+              "value": "ann"
+            }
+          ],
+          "entity_id": "1",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-01T00:00:00+00:00",
+            "value": "ann"
+          },
+          "entity_id": "1",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-01T00:00:00+00:00",
+            "value": "ann"
+          },
+          "entity_id": "1",
+          "field": "name",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 2,
+          "entity_id": "1:1|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": 1,
+              "field": "customer_id"
+            },
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": "ann",
+              "field": "name"
+            }
+          ],
+          "entity_id": "1:1|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": 1
+            }
+          ],
+          "entity_id": "1:1|#0",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:1|#0",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-03T00:00:00+00:00",
+            "value": 1
+          },
+          "entity_id": "1:1|#0",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": "ann"
+            }
+          ],
+          "entity_id": "1:1|#0",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:1|#0",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-03T00:00:00+00:00",
+            "value": "ann"
+          },
+          "entity_id": "1:1|#0",
+          "field": "name",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 2,
+          "entity_id": "1:2|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": 2,
+              "field": "customer_id"
+            },
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": "bea",
+              "field": "name"
+            }
+          ],
+          "entity_id": "1:2|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": 2
+            }
+          ],
+          "entity_id": "1:2|#0",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:2|#0",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-03T00:00:00+00:00",
+            "value": 2
+          },
+          "entity_id": "1:2|#0",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": "bea"
+            }
+          ],
+          "entity_id": "1:2|#0",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:2|#0",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-03T00:00:00+00:00",
+            "value": "bea"
+          },
+          "entity_id": "1:2|#0",
+          "field": "name",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 3,
+          "entity_id": "1:3|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": 3,
+              "field": "customer_id"
+            },
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": "cy",
+              "field": "name"
+            },
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "1:3|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": 3
+            }
+          ],
+          "entity_id": "1:3|#0",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:3|#0",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-03T00:00:00+00:00",
+            "value": 3
+          },
+          "entity_id": "1:3|#0",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": "cy"
+            }
+          ],
+          "entity_id": "1:3|#0",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:3|#0",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-03T00:00:00+00:00",
+            "value": "cy"
+          },
+          "entity_id": "1:3|#0",
+          "field": "name",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 2,
+          "entity_id": "1:3|hc0562bc538e3190f|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": 3,
+              "field": "customer_id"
+            },
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": "cy",
+              "field": "name"
+            }
+          ],
+          "entity_id": "1:3|hc0562bc538e3190f|#0"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": 3
+            }
+          ],
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-04T00:00:00+00:00",
+            "value": 3
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": "cy"
+            }
+          ],
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-04T00:00:00+00:00",
+            "value": "cy"
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "field": "name",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 2,
+          "entity_id": "1:3|hc0562bc538e3190f|#1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": 3,
+              "field": "customer_id"
+            },
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": "cy",
+              "field": "name"
+            }
+          ],
+          "entity_id": "1:3|hc0562bc538e3190f|#1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": 3
+            }
+          ],
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-04T00:00:00+00:00",
+            "value": 3
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-04T00:00:00+00:00",
+              "value": "cy"
+            }
+          ],
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-04T00:00:00+00:00",
+            "value": "cy"
+          },
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "field": "name",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 3,
+          "entity_id": "2"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-01T00:00:00+00:00",
+              "value": "ben",
+              "field": "name"
+            },
+            {
+              "date": "2026-04-02T00:00:00+00:00",
+              "value": "bea",
+              "field": "name"
+            },
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "2"
+        },
+        {
+          "kind": "timeline",
+          "expected": [],
+          "entity_id": "2",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "2",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "2",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-01T00:00:00+00:00",
+              "value": "ben"
+            },
+            {
+              "date": "2026-04-02T00:00:00+00:00",
+              "value": "bea"
+            }
+          ],
+          "entity_id": "2",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-02T00:00:00+00:00",
+            "value": "bea"
+          },
+          "entity_id": "2",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-02T00:00:00+00:00",
+            "value": "bea"
+          },
+          "entity_id": "2",
+          "field": "name",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 2,
+          "entity_id": "3"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-02T00:00:00+00:00",
+              "value": "cy",
+              "field": "name"
+            },
+            {
+              "date": "2026-04-03T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            }
+          ],
+          "entity_id": "3"
+        },
+        {
+          "kind": "timeline",
+          "expected": [],
+          "entity_id": "3",
+          "field": "customer_id"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "3",
+          "field": "customer_id",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": null,
+          "entity_id": "3",
+          "field": "customer_id",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-04-02T00:00:00+00:00",
+              "value": "cy"
+            }
+          ],
+          "entity_id": "3",
+          "field": "name"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-02T00:00:00+00:00",
+            "value": "cy"
+          },
+          "entity_id": "3",
+          "field": "name",
+          "T": "2026-04-02T12:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-04-02T00:00:00+00:00",
+            "value": "cy"
+          },
+          "entity_id": "3",
+          "field": "name",
+          "T": null
+        }
+      ],
+      "events": [
+        {
+          "entity_id": "1",
+          "timestamp": "2026-04-01T00:00:00+00:00",
+          "field": "name",
+          "value": "ann",
+          "dtype": "utf8",
+          "snapshot_id": "9f8dedff774f8e8f"
+        },
+        {
+          "entity_id": "2",
+          "timestamp": "2026-04-01T00:00:00+00:00",
+          "field": "name",
+          "value": "ben",
+          "dtype": "utf8",
+          "snapshot_id": "9f8dedff774f8e8f"
+        },
+        {
+          "entity_id": "2",
+          "timestamp": "2026-04-02T00:00:00+00:00",
+          "field": "name",
+          "value": "bea",
+          "dtype": "utf8",
+          "snapshot_id": "55f15a2ca8dfdb4e"
+        },
+        {
+          "entity_id": "3",
+          "timestamp": "2026-04-02T00:00:00+00:00",
+          "field": "name",
+          "value": "cy",
+          "dtype": "utf8",
+          "snapshot_id": "55f15a2ca8dfdb4e"
+        },
+        {
+          "entity_id": "1",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "1:1|#0",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "customer_id",
+          "value": "1",
+          "dtype": "int64",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "1:1|#0",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "name",
+          "value": "ann",
+          "dtype": "utf8",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "customer_id",
+          "value": "2",
+          "dtype": "int64",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "1:2|#0",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "name",
+          "value": "bea",
+          "dtype": "utf8",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "1:3|#0",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "customer_id",
+          "value": "3",
+          "dtype": "int64",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "1:3|#0",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "name",
+          "value": "cy",
+          "dtype": "utf8",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "2",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "3",
+          "timestamp": "2026-04-03T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "6941180c61391ca5"
+        },
+        {
+          "entity_id": "1:3|#0",
+          "timestamp": "2026-04-04T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "a9940c4da5310c75"
+        },
+        {
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "timestamp": "2026-04-04T00:00:00+00:00",
+          "field": "customer_id",
+          "value": "3",
+          "dtype": "int64",
+          "snapshot_id": "a9940c4da5310c75"
+        },
+        {
+          "entity_id": "1:3|hc0562bc538e3190f|#0",
+          "timestamp": "2026-04-04T00:00:00+00:00",
+          "field": "name",
+          "value": "cy",
+          "dtype": "utf8",
+          "snapshot_id": "a9940c4da5310c75"
+        },
+        {
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "timestamp": "2026-04-04T00:00:00+00:00",
+          "field": "customer_id",
+          "value": "3",
+          "dtype": "int64",
+          "snapshot_id": "a9940c4da5310c75"
+        },
+        {
+          "entity_id": "1:3|hc0562bc538e3190f|#1",
+          "timestamp": "2026-04-04T00:00:00+00:00",
+          "field": "name",
+          "value": "cy",
+          "dtype": "utf8",
+          "snapshot_id": "a9940c4da5310c75"
+        }
+      ]
+    },
+    {
+      "store": "resurrect_nulls",
+      "key_column": "id",
+      "schema": {
+        "id": "int64",
+        "a": "utf8",
+        "b": "utf8"
+      },
+      "identity": null,
+      "ignored_columns": [],
+      "snap_points": [
+        "2026-05-01T00:00:00+00:00",
+        "2026-05-02T00:00:00+00:00",
+        "2026-05-03T00:00:00+00:00"
+      ],
+      "probes": [
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "id",
+              "a",
+              "b"
+            ],
+            "rows": []
+          },
+          "T": "2026-04-30T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-04-30T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-04-30T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "unborn",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-04-30T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "id",
+              "a",
+              "b"
+            ],
+            "rows": [
+              [
+                1,
+                "x",
+                "p"
+              ],
+              [
+                2,
+                "y",
+                "q"
+              ],
+              [
+                3,
+                "z",
+                "r"
+              ]
+            ]
+          },
+          "T": "2026-05-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-05-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-05-01T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-05-01T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "id",
+              "a",
+              "b"
+            ],
+            "rows": [
+              [
+                1,
+                "x",
+                "p"
+              ],
+              [
+                2,
+                "y",
+                "q"
+              ],
+              [
+                3,
+                "z",
+                "r"
+              ]
+            ]
+          },
+          "T": "2026-05-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-05-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-05-01T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-05-01T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "id",
+              "a",
+              "b"
+            ],
+            "rows": [
+              [
+                2,
+                "y",
+                "q"
+              ]
+            ]
+          },
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "id",
+              "a",
+              "b"
+            ],
+            "rows": [
+              [
+                2,
+                "y",
+                "q"
+              ]
+            ]
+          },
+          "T": "2026-05-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "1",
+          "T": "2026-05-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-05-02T12:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "deleted",
+            "resurrected": false
+          },
+          "entity_id": "3",
+          "T": "2026-05-02T12:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "id",
+              "a",
+              "b"
+            ],
+            "rows": [
+              [
+                1,
+                "x",
+                null
+              ],
+              [
+                2,
+                "y",
+                "q"
+              ],
+              [
+                3,
+                null,
+                null
+              ]
+            ]
+          },
+          "T": "2026-05-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": true
+          },
+          "entity_id": "1",
+          "T": "2026-05-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": "2026-05-03T00:00:00+00:00"
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": true
+          },
+          "entity_id": "3",
+          "T": "2026-05-03T00:00:00+00:00"
+        },
+        {
+          "kind": "build_mirror_view",
+          "expected": {
+            "columns": [
+              "id",
+              "a",
+              "b"
+            ],
+            "rows": [
+              [
+                1,
+                "x",
+                null
+              ],
+              [
+                2,
+                "y",
+                "q"
+              ],
+              [
+                3,
+                null,
+                null
+              ]
+            ]
+          },
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": true
+          },
+          "entity_id": "1",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": false
+          },
+          "entity_id": "2",
+          "T": null
+        },
+        {
+          "kind": "row_state",
+          "expected": {
+            "state": "active",
+            "resurrected": true
+          },
+          "entity_id": "3",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 5,
+          "entity_id": "1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "x",
+              "field": "a"
+            },
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "p",
+              "field": "b"
+            },
+            {
+              "date": "2026-05-02T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": "x",
+              "field": "a"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": null,
+              "field": "b"
+            }
+          ],
+          "entity_id": "1"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "x"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": "x"
+            }
+          ],
+          "entity_id": "1",
+          "field": "a"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "x"
+          },
+          "entity_id": "1",
+          "field": "a",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-03T00:00:00+00:00",
+            "value": "x"
+          },
+          "entity_id": "1",
+          "field": "a",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "p"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": null
+            }
+          ],
+          "entity_id": "1",
+          "field": "b"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "p"
+          },
+          "entity_id": "1",
+          "field": "b",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-03T00:00:00+00:00",
+            "value": null
+          },
+          "entity_id": "1",
+          "field": "b",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 2,
+          "entity_id": "2"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "y",
+              "field": "a"
+            },
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "q",
+              "field": "b"
+            }
+          ],
+          "entity_id": "2"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "y"
+            }
+          ],
+          "entity_id": "2",
+          "field": "a"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "y"
+          },
+          "entity_id": "2",
+          "field": "a",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "y"
+          },
+          "entity_id": "2",
+          "field": "a",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "q"
+            }
+          ],
+          "entity_id": "2",
+          "field": "b"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "q"
+          },
+          "entity_id": "2",
+          "field": "b",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "q"
+          },
+          "entity_id": "2",
+          "field": "b",
+          "T": null
+        },
+        {
+          "kind": "change_count",
+          "expected": 5,
+          "entity_id": "3"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "z",
+              "field": "a"
+            },
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "r",
+              "field": "b"
+            },
+            {
+              "date": "2026-05-02T00:00:00+00:00",
+              "value": null,
+              "field": "__deleted__"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": null,
+              "field": "a"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": null,
+              "field": "b"
+            }
+          ],
+          "entity_id": "3"
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "z"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": null
+            }
+          ],
+          "entity_id": "3",
+          "field": "a"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "z"
+          },
+          "entity_id": "3",
+          "field": "a",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-03T00:00:00+00:00",
+            "value": null
+          },
+          "entity_id": "3",
+          "field": "a",
+          "T": null
+        },
+        {
+          "kind": "timeline",
+          "expected": [
+            {
+              "date": "2026-05-01T00:00:00+00:00",
+              "value": "r"
+            },
+            {
+              "date": "2026-05-03T00:00:00+00:00",
+              "value": null
+            }
+          ],
+          "entity_id": "3",
+          "field": "b"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-01T00:00:00+00:00",
+            "value": "r"
+          },
+          "entity_id": "3",
+          "field": "b",
+          "T": "2026-05-02T00:00:00+00:00"
+        },
+        {
+          "kind": "as_of",
+          "expected": {
+            "date": "2026-05-03T00:00:00+00:00",
+            "value": null
+          },
+          "entity_id": "3",
+          "field": "b",
+          "T": null
+        }
+      ],
+      "events": [
+        {
+          "entity_id": "1",
+          "timestamp": "2026-05-01T00:00:00+00:00",
+          "field": "a",
+          "value": "x",
+          "dtype": "utf8",
+          "snapshot_id": "360a7be45eb3b7f7"
+        },
+        {
+          "entity_id": "1",
+          "timestamp": "2026-05-01T00:00:00+00:00",
+          "field": "b",
+          "value": "p",
+          "dtype": "utf8",
+          "snapshot_id": "360a7be45eb3b7f7"
+        },
+        {
+          "entity_id": "2",
+          "timestamp": "2026-05-01T00:00:00+00:00",
+          "field": "a",
+          "value": "y",
+          "dtype": "utf8",
+          "snapshot_id": "360a7be45eb3b7f7"
+        },
+        {
+          "entity_id": "2",
+          "timestamp": "2026-05-01T00:00:00+00:00",
+          "field": "b",
+          "value": "q",
+          "dtype": "utf8",
+          "snapshot_id": "360a7be45eb3b7f7"
+        },
+        {
+          "entity_id": "3",
+          "timestamp": "2026-05-01T00:00:00+00:00",
+          "field": "a",
+          "value": "z",
+          "dtype": "utf8",
+          "snapshot_id": "360a7be45eb3b7f7"
+        },
+        {
+          "entity_id": "3",
+          "timestamp": "2026-05-01T00:00:00+00:00",
+          "field": "b",
+          "value": "r",
+          "dtype": "utf8",
+          "snapshot_id": "360a7be45eb3b7f7"
+        },
+        {
+          "entity_id": "1",
+          "timestamp": "2026-05-02T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "fb16f86575fe46af"
+        },
+        {
+          "entity_id": "3",
+          "timestamp": "2026-05-02T00:00:00+00:00",
+          "field": "__deleted__",
+          "value": null,
+          "dtype": "null",
+          "snapshot_id": "fb16f86575fe46af"
+        },
+        {
+          "entity_id": "1",
+          "timestamp": "2026-05-03T00:00:00+00:00",
+          "field": "a",
+          "value": "x",
+          "dtype": "utf8",
+          "snapshot_id": "30165c85d0da89ec"
+        },
+        {
+          "entity_id": "1",
+          "timestamp": "2026-05-03T00:00:00+00:00",
+          "field": "b",
+          "value": null,
+          "dtype": "utf8",
+          "snapshot_id": "30165c85d0da89ec"
+        },
+        {
+          "entity_id": "3",
+          "timestamp": "2026-05-03T00:00:00+00:00",
+          "field": "a",
+          "value": null,
+          "dtype": "utf8",
+          "snapshot_id": "30165c85d0da89ec"
+        },
+        {
+          "entity_id": "3",
+          "timestamp": "2026-05-03T00:00:00+00:00",
+          "field": "b",
+          "value": null,
+          "dtype": "utf8",
+          "snapshot_id": "30165c85d0da89ec"
+        }
+      ]
     }
   ]
 }
