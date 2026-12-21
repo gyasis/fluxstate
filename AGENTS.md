@@ -103,6 +103,39 @@ byte-identical across all backends** (a parity test is the merge gate). The stor
 Parquet — glob-readable by DuckDB / Polars / Spark with no FluxState code; `flux_events` can be a
 first-class table you query directly, and `flux_mirror` is the optional wide "current state" view.
 
+## Stable row identity (feature 004)
+
+`capture()` accepts these identity options. PRD: `prd/stable_row_identity_2026-12-19.md`.
+
+| Option | Behavior |
+|---|---|
+| `key_columns=[...]` | composite key; `compose_key` length-prefixes each part and writes `~` for NULL |
+| `duplicates="reject" \| "occurrence"` | `occurrence` gives rows with a repeated key an occurrence id (`<key>\|#0`, or `<key>\|h<16 hex>\|#n`) |
+| `hash_columns=[...]` | the columns that build the occurrence hash |
+| `ignore_columns=[...]` | a change to these columns alone is not recorded (`ignored_columns()` lists them) |
+| `recipe_change=True` | required to change the identity recipe that the manifest stores |
+| `legacy_key_format=True` | the old single-key format (CLI `--legacy-key-format`) |
+
+The manifest keeps the identity recipe and `key_format_version`. Every storage backend takes `identity=`.
+
+## Viewer parity and large stores (feature 005)
+
+PRD: `prd/viewer_parity_and_scale_2026-12-19.md`.
+
+- **One canonical JS reconstruct.** `viewer/src/lib/reconstruct.ts` is the source. It reads `manifest.identity`, does
+  the old-key back-fill before a recipe change, writes explicit NULL cells on resurrection, and exports
+  `ignoredColumns()`.
+- **A hash guards it.** `viewer/src/lib/reconstruct.sha256` holds the file hash, and
+  `viewer/scripts/check_reconstruct_hash.sh` checks a copy against it. When you change `reconstruct.ts`, update the
+  hash in the same commit and re-sync every copy (Pharos keeps one).
+- **Parity gate.** `TESTS/test_parity_export.py` writes the Python ground truth to
+  `viewer/tests/fixtures/parity-ground-truth.json`. `viewer/tests/reconstruct.parity.test.ts` must pass. A change to
+  Python reconstruct semantics regenerates the fixture and ports the change to `reconstruct.ts` in the same feature.
+- **SQL as-of for large stores.** `viewer/src/lib/as-of-sql.ts` (`asOfSql`, `compareSql`) runs as-of and A/B compare
+  in DuckDB-WASM. `viewer/tests/as-of-sql.test.ts` checks that SQL and JS agree.
+- **Identity in the UI.** The static view and the inspector mark ignored columns as not tracked. The inspector shows
+  an entity's identity mode.
+
 ## Gotchas
 
 - **Faithful recorder, not semantic-equality:** format/timezone/precision changes ARE changes.
@@ -118,5 +151,7 @@ first-class table you query directly, and `flux_mirror` is the optional wide "cu
 - **Deep API + runnable examples:** [`docs/API.md`](docs/API.md)
 - **The viewer surfaces:** [`docs/VISUALIZATIONS.md`](docs/VISUALIZATIONS.md)
 - **Embedding in Pharos:** [`docs/PHAROS_INTEGRATION.md`](docs/PHAROS_INTEGRATION.md)
-- **Design/spec:** `specs/001-changelog-first-pivot/`, `specs/002-fluxstate-temporal-viewer/`
+- **Design/spec:** `specs/001-changelog-first-pivot/`, `specs/002-fluxstate-temporal-viewer/`,
+  `specs/003-pluggable-storage-backends/`; features 004 and 005 have PRDs in `prd/` only
+- **Agent instructions live here, in AGENTS.md.** The repo does not track a `CLAUDE.md`.
 - **Agent skills (flat, copy into `~/.claude/skills/`):** [`skills/`](skills/)

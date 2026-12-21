@@ -99,3 +99,6 @@ execution_plan.json
 # It is a local activity log, not a deliverable — same policy as the other agent
 # runtime dot-files noted above.
 .claude/activity_stream.md
+
+# Agent instructions live in AGENTS.md. A CLAUDE.md (SpecKit writes one) stays local, never tracked.
+CLAUDE.md
